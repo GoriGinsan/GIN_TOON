@@ -1,0 +1,513 @@
+// Upgrade NOTE: replaced 'mul(UNITY_MATRIX_MVP,*)' with 'UnityObjectToClipPos(*)'
+
+// GIN original ShaderLab/HLSL implementation. No purchased graph or texture.
+#include "GINToonCoverage.cginc"
+#include "Lighting.cginc"
+#include "AutoLight.cginc"
+#include "GINNativeLayers.cginc"
+#include "GINGenshin.cginc"
+#ifdef GIN_SKIN
+#include "GINSkinSurface.cginc"
+#endif
+sampler2D _EmissionMap,_BumpMap,_ReflectionTex,_SoilTex,_RockTex,_ColorMask;
+float4 _Color2,_Color3;float _UseColorMask;
+sampler2D _AOMap,_UnshadedMap,_PackedMap,_FaceSDF,_MatCapTex;
+UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
+float4 _ShadowColor,_EmissionColor,_RimColor,_SSSColor,_BandColor,_CustomLightColor;
+// Opt in per material. Zero retains the prior lighting/alpha/emission paths.
+float _CinematicLighting,_CinematicRampMix,_CinematicSpecular,_CinematicEnvironment,_CinematicNormalTiling;
+float4 _CinematicAmbientColor;
+
+float4 _StartColor,_EndColor,_MatCapColor,_MetalShadowColor,_SpecularColor,_FoamColor;
+float _ShadowThreshold,_ShadowSoftness,_Ambient,_Brightness,_Metallic,_Smoothness,_Specular;
+float _EmissionStrength,_EmissionFromAlpha,_Unlit,_NormalStrength,_Pulse,_PulseSpeed;
+float _VertexColor,_TerrainSplat,_TerrainTiling,_MacroTintMin,_MacroTintMax;
+float _RimStrength,_RimPower,_SSSStrength,_BandStrength,_BandWidth,_AOStrength,_UseCustomLight,_LightYaw,_LightPitch;
+float _UseNormalMap,_NormalFlipY,_ReceiveShadows,_EyeThroughStrength,_EyeThroughDepthMax,_IrisMaskFromColor,_EyeThroughEnabled,_HairStencilRef;
+float _RampStrength,_RampWidth,_RampHardness,_SSSWidth,_UnshadedStrength,_UsePackedMap,_UseFaceSDF,_FaceYaw,_FaceSoftness,_FaceFrameMode;
+float _NormalEncoding,_LightTintStrength,_LightIntensityInfluence,_AdditionalLights,_AOChannel,_UnshadedChannel,_FaceChannel;
+float _MatCapStrength,_MatCapRotation,_UseMatCapTexture,_MetalDetailedShadow,_DepthRimStrength,_DepthRimWidth,_DepthRimThreshold;
+float _HairSpecular,_HairSpecularWidth,_HairDirection,_HairSpecularShift,_SpecularSize,_SpecularSoftness,_EmissionChannel;
+float _SheerStrength,_SheerPower;float _Wetness,_WetDarkening,_WetSmoothness,_WaterNormalScale,_WaterNormalStrength,_WaterFresnel,_WaterReflection,_DepthFade,_FoamWidth,_FoamStrength;
+struct appdata {float4 vertex:POSITION;float3 normal:NORMAL;float4 tangent:TANGENT;float2 uv:TEXCOORD0;
+#ifdef GIN_SKIN
+float2 uv1:TEXCOORD1;float2 uv2:TEXCOORD2;float2 uv3:TEXCOORD3;
+#endif
+
+#if defined(GIN_VERTEX_COLOR) || defined(GIN_SKIN)
+ float4 color:COLOR;
+#endif
+};
+struct v2f {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 normal:TEXCOORD1;float3 world:TEXCOORD2;float4 color:TEXCOORD3;float4 tangent:TEXCOORD4;LIGHTING_COORDS(5,6) float4 screen:TEXCOORD7;
+#ifdef GIN_SKIN
+float4 auxiliary:TEXCOORD8;float2 auxiliary2:TEXCOORD9;
+#endif
+};
+float3 safeNormal(float3 n){float l=dot(n,n);return l>1e-10&&l<1e15?n*rsqrt(l):float3(0,1,0);}
+// GGX distribution, Schlick visibility and Fresnel. Material roughness and metal
+// response remain separate; dielectric stone/wood are not tinted metal mirrors.
+float3 ginCinematicDirect(float3 albedo,float3 n,float3 l,float3 v,float rough,float metal,float spec,float3 color,float visibility){
+ float nl=saturate(dot(n,l)),nv=max(.001,saturate(dot(n,v)));
+ float3 h=safeNormal(l+v);float nh=saturate(dot(n,h)),vh=saturate(dot(v,h));
+ float r=clamp(rough,.10,.98),a=r*r,a2=a*a;
+ float d=a2/max(.00001,3.14159265*pow(nh*nh*(a2-1)+1,2));
+ float k=(r+1)*(r+1)*.125;
+ float g=(nl/max(.001,nl*(1-k)+k))*(nv/max(.001,nv*(1-k)+k));
+ float3 f0=lerp(float3(.04,.04,.04),saturate(albedo),saturate(metal));
+ float3 f=f0+(1-f0)*pow(1-vh,5);
+ float3 brdf=d*g*f/max(.004,4*nl*nv);
+ float gain=saturate(spec*4)*max(0,_CinematicSpecular);
+ float3 diffuse=(1-f)*(1-saturate(metal))*albedo*nl;
+ return (diffuse+brdf*nl*gain*_SpecularColor.rgb)*color*saturate(visibility);
+}
+
+v2f vert(appdata v){v2f o;UNITY_INITIALIZE_OUTPUT(v2f,o);float4 p=mul(unity_ObjectToWorld,v.vertex);o.world=p.xyz;
+ if(_Sky>.5){p.xyz+=_WorldSpaceCameraPos;o.pos=mul(UNITY_MATRIX_VP,p);
+#if defined(UNITY_REVERSED_Z)
+ o.pos.z=o.pos.w*.000001;
+#else
+ o.pos.z=o.pos.w*.999999;
+#endif
+ }else {
+ // Use Unity's clip-position helper consistently with the depth and shadow passes.
+ o.pos=UnityObjectToClipPos(v.vertex);
+ }
+ 
+#ifdef GIN_SKIN
+ o.uv=v.uv;o.auxiliary=float4(v.uv1,v.uv2);o.auxiliary2=v.uv3;
+#elif defined(GIN_HITOMI)
+ o.uv=v.uv;
+#else
+ o.uv=TRANSFORM_TEX(v.uv,_MainTex);
+#endif
+ o.normal=UnityObjectToWorldNormal(v.normal);
+ o.tangent=float4(mul((float3x3)unity_ObjectToWorld,v.tangent.xyz),v.tangent.w*unity_WorldTransformParams.w);
+#if defined(GIN_VERTEX_COLOR) || defined(GIN_SKIN)
+ o.color=v.color;
+#else
+ o.color=1;
+#endif
+ TRANSFER_VERTEX_TO_FRAGMENT(o);o.screen=ComputeScreenPos(o.pos);return o;
+}
+float2 sphereUV(float3 n){return float2(atan2(n.x,n.z)*.15915494+.5,asin(clamp(n.y,-1,1))*.31830989+.5);}
+float depthEye(float raw){
+ float perspective=LinearEyeDepth(raw);
+#if defined(UNITY_REVERSED_Z)
+ float ortho=lerp(_ProjectionParams.z,_ProjectionParams.y,raw);
+#else
+ float ortho=lerp(_ProjectionParams.y,_ProjectionParams.z,raw);
+#endif
+ return lerp(perspective,ortho,unity_OrthoParams.w);
+}
+// Color positions are in lighting space. SSS continues into the deep shadow;
+// hardness only sharpens the terminator, never quantizes color or time.
+float3 coloredRamp(float h){
+ float aa=max(fwidth(h)*.7,.0005),soft=max(aa,_ShadowSoftness);
+ float band=smoothstep(_ShadowThreshold-soft,_ShadowThreshold+soft,h);
+ float w=max(_RampWidth,aa),lo=_ShadowThreshold-w*.5,hi=_ShadowThreshold+w*.5;
+ float borderSoft=max(aa,soft*.3*(1-_RampHardness));
+ float3 scatter=lerp(_ShadowColor.rgb,_SSSColor.rgb,saturate(_SSSStrength));
+ float3 tone=lerp(_ShadowColor.rgb,scatter,smoothstep(lo-max(.001,_SSSWidth),lo,h));
+ tone=lerp(tone,_EndColor.rgb,smoothstep(lo-borderSoft,lo+borderSoft,h));
+ tone=lerp(tone,_StartColor.rgb,smoothstep(lo,hi,h));
+ tone=lerp(tone,float3(1,1,1),smoothstep(hi,hi+max(borderSoft,aa),h));
+ tone=lerp(lerp(_ShadowColor.rgb,float3(1,1,1),band),tone,saturate(_RampStrength));
+ if(_BandStrength>.0001){float border=1-smoothstep(0,max(aa,_BandWidth*.25),abs(h-_ShadowThreshold));tone=lerp(tone,_BandColor.rgb,border*_BandStrength);}
+ return tone;
+}
+float3 studioMatCap(float2 uv,float rough){
+ float2 p=uv*2-1;float z=sqrt(saturate(1-dot(p,p))),spread=1+rough*1.5;
+ float key=exp(-pow(abs((p.x+.38)/(.24*spread)),4)-pow(abs((p.y-.22)/(.68*spread)),4));
+ float fill=exp(-pow(abs((p.x-.62)/(.15*spread)),4)-pow(abs((p.y+.1)/(.50*spread)),4))*.58;
+ return saturate(float3(.12,.14,.19)+float3(.24,.23,.25)*z+float3(.57,.56,.50)*key+float3(.45,.50,.58)*fill+pow(1-z,3)*.35);
+}
+float3 decodeNormal(float4 p){
+ float3 nm;
+ if(_NormalEncoding>.5){nm=p.xyz*2-1;nm.xy*=_NormalStrength;nm.z=sqrt(saturate(1-dot(nm.xy,nm.xy)));}
+ else {nm=UnpackNormal(p);nm.xy*=_NormalStrength;nm.z=sqrt(saturate(1-dot(nm.xy,nm.xy)));}
+ nm.y*=lerp(1,-1,_NormalFlipY);return safeNormal(nm);
+}
+#if defined(SHADOWS_SCREEN) && !defined(UNITY_NO_SCREENSPACE_SHADOWS) && defined(DIRECTIONAL) && !defined(GIN_FORWARD_ADD)
+// Soft main-light shadow. Unity 5.6 hands forward shaders one screen-space shadow mask whose
+// edges follow the shadow-map texel grid; that grid slides under a moving character, so any
+// threshold on the mask crawls. The mask is averaged over a disc of fixed WORLD radius (so
+// the softness is the same at any zoom) and each tap is kept only if the depth buffer there
+// lies on the plane of this surface, which stops the background's shadow bleeding across
+// silhouettes. Fixed taps, no noise: the result is stable from frame to frame.
+static const float2 ginDisc[16]={float2(.1768,0),float2(-.2258,.2068),float2(.0346,-.3938),float2(.2846,.3712),
+ float2(-.5222,-.0924),float2(.4947,-.3147),float2(-.1655,.6155),float2(-.3156,-.6076),
+ float2(.6846,.25),float2(-.7123,.294),float2(.3434,-.7337),float2(.2537,.8089),
+ float2(-.7647,-.4432),float2(.8971,-.1972),float2(-.5475,.7788),float2(-.1265,-.9761)};
+float ginSoftMainShadow(float2 uv,float eyeDepth,float2 depthPerUV,float radius){
+ // Branch-free on purpose: D3D9 rejects texture reads with computed coordinates inside
+ // dynamic flow control.
+ float center=tex2Dlod(_ShadowMapTexture,float4(uv,0,0)).r;
+ float2 pixel=1/max(float2(1,1),_ScreenParams.xy);
+ float2 scale=abs(float2(UNITY_MATRIX_P[0][0],UNITY_MATRIX_P[1][1]))*.5*radius/lerp(max(eyeDepth,.01),1,unity_OrthoParams.w);
+ scale=clamp(scale,pixel*1.5,pixel*160);
+ float tolerance=radius*2+eyeDepth*.003,sum=center,weight=1;
+ // The disc is turned by a per-pixel angle that depends only on the pixel position, so the
+ // 16 taps do not print one repeated pattern into detailed shadows (fur, hair strands); the
+ // residue is fine static grain well below the lit/shadow colour difference.
+ float turn=6.2831853*frac(52.9829189*frac(dot(uv*_ScreenParams.xy,float2(.06711056,.00583715))));
+ float2 spin=float2(cos(turn),sin(turn));
+ UNITY_UNROLL for(int k=0;k<16;k++){
+  float2 offset=float2(ginDisc[k].x*spin.x-ginDisc[k].y*spin.y,ginDisc[k].x*spin.y+ginDisc[k].y*spin.x)*scale;
+  float4 tap=float4(uv+offset,0,0);
+  float expected=eyeDepth+dot(offset,depthPerUV);
+  float w=saturate(2-2*abs(depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,tap))-expected)/tolerance);
+  sum+=tex2Dlod(_ShadowMapTexture,tap).r*w;weight+=w;
+ }
+ return radius<.00005?center:sum/weight;
+}
+#endif
+#ifdef GIN_SKIN
+// r22: deepen thin dark lines baked into the skin texture. The ring is wider than a paint stroke, so its brightest
+// texel is the skin beside the line. Explicit gradients keep the samples valid inside the branch.
+float _PaintDensity;
+float3 ginPaintDensity(float3 c,float2 uv){
+ float2 dx=ddx(uv),dy=ddy(uv);
+#ifndef SHADER_API_D3D9
+ if(_PaintDensity<=.0001)return c;
+#endif
+ float r=max(.00195,1.5*max(length(dx),length(dy))),q=r*.7071;
+ float3 ref=c;
+ ref=max(ref,tex2Dgrad(_MainTex,uv+float2(r,0),dx,dy).rgb);ref=max(ref,tex2Dgrad(_MainTex,uv-float2(r,0),dx,dy).rgb);
+ ref=max(ref,tex2Dgrad(_MainTex,uv+float2(0,r),dx,dy).rgb);ref=max(ref,tex2Dgrad(_MainTex,uv-float2(0,r),dx,dy).rgb);
+ ref=max(ref,tex2Dgrad(_MainTex,uv+float2(q,q),dx,dy).rgb);ref=max(ref,tex2Dgrad(_MainTex,uv-float2(q,q),dx,dy).rgb);
+ ref=max(ref,tex2Dgrad(_MainTex,uv+float2(q,-q),dx,dy).rgb);ref=max(ref,tex2Dgrad(_MainTex,uv-float2(q,-q),dx,dy).rgb);
+ float ink=1-ginLuma(c)/max(ginLuma(ref),.001);
+ float3 deep=ref*pow(saturate(c/max(ref,.001)),1+4*saturate(_PaintDensity));
+ return lerp(c,deep,smoothstep(.03,.12,ink));
+}
+#endif
+#ifdef GIN_HITOMI
+#include "GINEye.cginc"
+#endif
+fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
+ float time=ginTime(),edge=0;
+ // Screen derivatives used by the shadow filter, taken before any clip or branch.
+ float viewDepth=-mul(UNITY_MATRIX_V,float4(i.world,1)).z;
+ float2 screenUV=i.screen.xy/max(i.screen.w,.00001);
+ float2 uvStep=float2(ddx(screenUV.x),ddy(screenUV.y));
+ uvStep=float2(abs(uvStep.x)<1e-7?1e-7:uvStep.x,abs(uvStep.y)<1e-7?1e-7:uvStep.y);
+ float2 depthPerUV=clamp(float2(ddx(viewDepth),ddy(viewDepth)),-.05,.05)/uvStep;
+ float nipGloss=0,overlayMask=0,glossKeep=1;float3 overlayFlat=0;
+#ifdef GIN_SKIN
+ float2 uv=TRANSFORM_TEX(i.uv,_MainTex);ginSkinClip(i.uv);
+#elif defined(GIN_HITOMI)
+ // r25: the iris picture is read where depth and pupil size put it.
+ GinEye eye=ginEyeSetup(i.uv,ddx(i.world),ddy(i.world),ddx(i.uv),ddy(i.uv),safeNormal(lerp(_WorldSpaceCameraPos-i.world,UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w)));
+ float2 uv=eye.uv;
+#else
+ float2 uv=ginUV(i.uv);
+#endif
+ float4 t=tex2D(_MainTex,uv);
+#ifdef GIN_SKIN
+ t.rgb=ginPaintDensity(t.rgb,uv);
+ t.rgb=ginSkinColor(lerp(_Color.rgb,t.rgb,t.a),i.auxiliary.xy,i.auxiliary.zw,i.auxiliary2,i.color,nipGloss);
+ // Paint baked into the skin texture is far darker than skin: gloss added on top would turn ink grey.
+ glossKeep=1-saturate(_PaintKeepColor)*smoothstep(.72,.38,ginLuma(ginToDisplay(t.rgb)));
+ t.rgb=ginSkinOverlays(t.rgb,i.uv,overlayFlat,overlayMask);glossKeep*=1-overlayMask;
+#endif
+#ifdef GIN_HITOMI
+ t.rgb=ginEyeIris(eye,t.rgb);
+ float4 eyeHighlights=ginEyeHighlights(i.uv,time);
+ t.rgb=t.rgb*(1-eyeHighlights.a)+eyeHighlights.rgb;
+#endif
+ 
+ float opacity=ginCoverage(uv,t,edge);
+#ifdef GIN_EYE_OVERLAY
+ // Fail closed by default. Explicit opt in is required even for old saved values.
+ clip(_EyeThroughEnabled-.5);clip(_EyeThroughStrength-.00001);
+#endif
+
+#ifndef GIN_SIMPLE
+ if(_TerrainSplat>.5){
+  float3 local=mul(unity_WorldToObject,float4(i.world,1)).xyz;
+  float3 w=max(i.color.rgb,0);w/=max(w.x+w.y+w.z,.00001);
+  float3 ng=pow(abs(safeNormal(cross(ddx(local),ddy(local)))),4);ng/=max(ng.x+ng.y+ng.z,.00001);
+  float3 p=local*_TerrainTiling,rock=tex2D(_RockTex,p.yz).rgb*ng.x+tex2D(_RockTex,p.xz).rgb*ng.y+tex2D(_RockTex,p.xy).rgb*ng.z;
+  t.rgb=(t.rgb*w.x+tex2D(_SoilTex,uv).rgb*w.y+rock*w.z)*lerp(_MacroTintMin,_MacroTintMax,saturate(i.color.a));
+ }
+
+#endif
+ t.rgb*=lerp(float3(1,1,1),i.color.rgb,_VertexColor);
+ float3 n=safeNormal(i.normal),geometric=n;
+ float3 dx=ddx(i.world),dy=ddy(i.world);float2 ux=ddx(i.uv),uy=ddy(i.uv);
+ float det=ux.x*uy.y-ux.y*uy.x,sgn=det<0?-1:1;
+ float3 tangent=i.tangent.xyz-n*dot(n,i.tangent.xyz);
+ float hand=i.tangent.w;
+ if(dot(tangent,tangent)<.00001||abs(hand)<.1){tangent=(dx*uy.y-dy*ux.y)*sgn;hand=sgn;}
+ tangent=safeNormal(tangent-n*dot(n,tangent));float3 bitangent=safeNormal(cross(n,tangent))*hand;
+ if(facing<0){n=-n;bitangent=-bitangent;}
+ // nSpec: the fully detailed normal, used by the highlight only. n keeps the share of the
+ // normal map that the toon shading may see.
+ float3 nSpec=n;
+#ifdef GIN_SKIN
+ float4 detailMask=tex2D(_DetailMask,i.uv*_DetailMask_ST.xy+_DetailMask_ST.zw);
+#endif
+ if(_UseNormalMap>.5
+#ifdef GIN_SKIN
+ ||_UseNativeSkin>.5
+#endif
+ ){
+  
+#ifdef GIN_SKIN
+  // Stretch: world length of one unit of u against one unit of v. Skin UVs are close to
+  // uniform at rest; when a joint opens (inner thigh, armpit) one direction is pulled out and
+  // fine normal detail smears into streaks, so the normal maps fade out there.
+  float3 worldU=dx*uy.y-dy*ux.y,worldV=dy*ux.x-dx*uy.x;
+  float lengthU=dot(worldU,worldU),lengthV=dot(worldV,worldV);
+  float stretch=sqrt(max(lengthU,lengthV)/max(min(lengthU,lengthV),1e-24));
+  float keep=1-saturate((stretch-1.6)/1.6)*saturate(_NormalStretchFade);
+  float3 nm=UnpackNormal(tex2D(_NormalMap,i.uv*_NormalMap_ST.xy+_NormalMap_ST.zw));
+  float3 fine=UnpackNormal(tex2D(_NormalMapDetail,i.uv*_NormalMapDetail_ST.xy+_NormalMapDetail_ST.zw));
+  float2 full=(nm.xy*_NormalStrength+fine.xy*_DetailNormalMapScale)*keep;
+  nSpec=safeNormal(tangent*full.x+bitangent*full.y+n*sqrt(saturate(1-dot(full,full))));
+  // Diffuse light scatters under the skin and cannot resolve pore-scale relief: the shading
+  // normal takes only part of the map, the highlight takes all of it.
+  nm.xy=full*saturate(_DiffuseNormal);nm.z=sqrt(saturate(1-dot(nm.xy,nm.xy)));
+#else
+  float2 normalUV=uv;if(_CinematicLighting>.0001)normalUV*=max(.001,_CinematicNormalTiling);
+  float3 nm=decodeNormal(tex2D(_BumpMap,normalUV));
+#endif
+ 
+#ifdef GIN_WATER
+  float2 second=i.uv*_WaterNormalScale-float2(.63,.9)*(time*_FlowSpeed);
+  float3 nm2=decodeNormal(tex2D(_BumpMap,second));nm.xy+=nm2.xy*_WaterNormalStrength;nm=safeNormal(nm);
+#endif
+  n=safeNormal(tangent*nm.x+bitangent*nm.y+n*nm.z);
+#ifndef GIN_SKIN
+  nSpec=n;
+#endif
+ }
+#ifdef GIN_SKIN
+ // r23: pore relief, sweat film and beads; used by the highlight only.
+ GinSkin skin=ginSkinSurface(i.uv,dx,dy,ux,uy,nSpec);
+#endif
+ float yaw=radians(_LightYaw),pitch=radians(_LightPitch);
+ float3 customLight=float3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
+ float3 light=safeNormal(lerp(UnityWorldSpaceLightDir(i.world),customLight,_UseCustomLight));
+ float3 view=safeNormal(lerp(_WorldSpaceCameraPos-i.world,UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w));
+ UNITY_LIGHT_ATTENUATION(atten,i,i.world);
+#if defined(GIN_FORWARD_ADD) && defined(DIRECTIONAL)
+ // Unity 5.6 supplies one screen-space directional shadow mask. Reusing it
+ // for another directional light produces moire. Additional directionals are fill lights.
+ atten=1;
+#elif defined(GIN_FORWARD_ADD) && defined(DIRECTIONAL_COOKIE)
+ atten=tex2D(_LightTexture0,lightCoord).w;
+#elif defined(SHADOWS_SCREEN) && !defined(UNITY_NO_SCREENSPACE_SHADOWS) && defined(DIRECTIONAL) && !defined(GIN_FORWARD_ADD)
+ // World-radius, depth-aware average of the shadow mask (ShadowBlur is in centimetres).
+ float stable=ginSoftMainShadow(screenUV,viewDepth,depthPerUV,max(_ShadowBlur,0)*.01);
+ if(_ReceiveShadows>.0001&&_UseCustomLight<.5&&_Unlit<.9999){
+  float zDist=dot(_WorldSpaceCameraPos-i.world,UNITY_MATRIX_V[2].xyz);
+  float fade=UnityComputeShadowFade(UnityComputeShadowFadeDistance(i.world,zDist));
+  atten=UnityMixRealtimeAndBakedShadows(stable,1,fade);
+ }
+#endif
+
+ opacity*=lerp(1,i.color.a,_VertexColor);
+ float h=dot(n,light)*.5+.5,rough=1-_Smoothness,metal=_Metallic,spec=_Specular,ao=1,unshaded=0;
+
+#ifndef GIN_SIMPLE
+ if(_UsePackedMap>.5){float4 packed=tex2D(_PackedMap,uv);rough=saturate(packed.r);metal*=packed.g;spec*=packed.b;ao=packed.a;}
+ if(_AOStrength>.0001)ao*=ginChannel(tex2D(_AOMap,uv),_AOChannel);
+ if(_UnshadedStrength>.0001)unshaded=ginChannel(tex2D(_UnshadedMap,uv),_UnshadedChannel)*_UnshadedStrength;
+ if(_UseFaceSDF>.5){
+  float3 localLight=mul((float3x3)unity_WorldToObject,light);
+  // Authored flat normal/tangent input follows Unity's skinned vertex frame.
+  // This requires suitable authored face data; arbitrary face meshes do not supply it.
+  if(_FaceFrameMode>.5)localLight=float3(dot(light,tangent),dot(light,bitangent),dot(light,geometric));
+  float a=radians(_FaceYaw);float2 frontal=float2(localLight.x*cos(a)-localLight.z*sin(a),localLight.x*sin(a)+localLight.z*cos(a));
+  frontal=normalize(frontal+float2(.00001,0));float2 fuv=uv;fuv.x=frontal.x<0?1-fuv.x:fuv.x;
+  float sdf=ginChannel(tex2D(_FaceSDF,fuv),_FaceChannel);
+  h=smoothstep((1-frontal.y)*.5-_FaceSoftness,(1-frontal.y)*.5+_FaceSoftness,sdf);
+ }
+
+#endif
+
+ // cast: 1 lit, 0 in cast shadow. It stays a smooth factor; only N.L (hGeo) is thresholded
+ // by the Genshin terminator. Legacy lighting keeps the combined value.
+ float castSoft=max(_CastShadowSoftness,.02);
+ float cast=lerp(1,smoothstep(.5-.5*castSoft,.5+.5*castSoft,atten),saturate(_ReceiveShadows)*(1-_UseCustomLight));
+#ifndef GIN_SIMPLE
+ h=min(h,lerp(1,ao,_AOStrength));
+ float hGeo=lerp(h,1,saturate(unshaded));
+ cast=lerp(cast,1,saturate(unshaded));
+#else
+ float hGeo=h;
+#endif
+#ifdef GIN_SKIN
+ // Native detail mask, green: painted shadow lines (collarbone, navel, knees).
+ cast*=1-saturate(detailMask.g)*saturate(_DetailShadow);
+#endif
+ h=hGeo*cast;
+ float3 nativeTint=_Color.rgb;
+#if !defined(GIN_SKIN) && !defined(GIN_HITOMI)
+ // The game's colour mask: red, green and blue areas take colour 1, 2 and 3; unmasked areas keep
+ // the texture's own colour. Profiles without the property (UseColorMask 0) tint everything by colour 1.
+ float3 areas=tex2D(_ColorMask,uv).rgb;
+ float3 masked=lerp(lerp(lerp(float3(1,1,1),_Color.rgb,areas.r),_Color2.rgb,areas.g),_Color3.rgb,areas.b);
+ nativeTint=lerp(nativeTint,masked,step(.5,_UseColorMask));
+#endif
+#ifdef GIN_SKIN
+ nativeTint=lerp(nativeTint,float3(1,1,1),step(.5,_UseNativeSkin));
+#endif
+ float3 base=t.rgb*_BaseTint.rgb*nativeTint*lerp(1,1-_WetDarkening,_Wetness);
+#ifdef GIN_SKIN
+ if(skin.depth>.0001)base=pow(max(base,1e-6),1+skin.depth);base*=skin.albedo;
+#endif
+ rough=lerp(rough,1-_WetSmoothness,_Wetness);spec=lerp(spec,max(spec,.55),_Wetness);
+ // nip_specular: the green channel of the native layer-1 texture also drives a real highlight.
+ spec=max(spec,nipGloss*.6);rough=lerp(rough,min(rough,.3),saturate(nipGloss));
+ float3 lc=lerp(_LightColor0.rgb,_CustomLightColor.rgb,_UseCustomLight);
+ float intensity=max(lc.r,max(lc.g,lc.b));float3 hue=lc/max(.0001,intensity);
+ float3 lighting=lerp(float3(1,1,1),hue,(1-_Ambient)*_LightTintStrength);
+ lighting*=lerp(1,lerp(_Ambient,max(0,intensity),1-unshaded),_LightIntensityInfluence);
+ lighting=lerp(lighting,float3(1,1,1),saturate(unshaded));
+ float3 halfv=safeNormal(light+view);
+ float specPower=lerp(256,4,saturate(_SpecularSize*(.3+rough*.7)));
+ float specVariance=dot(ddx(nSpec),ddx(nSpec))+dot(ddy(nSpec),ddy(nSpec));specPower=min(specPower,1/max(.002,specVariance));
+ float highlight=smoothstep(.5-_SpecularSoftness,.5+_SpecularSoftness,pow(saturate(dot(nSpec,halfv)),specPower))*glossKeep;
+ float band=smoothstep(_ShadowThreshold-max(.001,_ShadowSoftness),_ShadowThreshold+max(.001,_ShadowSoftness),h);
+#ifdef GIN_WATER
+ float waterDelta=0;
+ if(_DepthFade>.0001||(_FoamWidth>.0001&&_FoamStrength>.0001)){
+  float eyeDepth=-mul(UNITY_MATRIX_V,float4(i.world,1)).z;
+  float sceneDepth=depthEye(SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture,UNITY_PROJ_COORD(i.screen)));
+  waterDelta=max(0,sceneDepth-eyeDepth);
+  if(_DepthFade>.0001)opacity*=saturate(waterDelta/_DepthFade);
+ }
+#endif
+#ifdef GIN_FORWARD_ADD
+ clip(_AdditionalLights-.00001);clip(.5-_UseCustomLight);clip(.5-_Sky);
+ float direct=smoothstep(_ShadowThreshold-max(.001,_ShadowSoftness),_ShadowThreshold+max(.001,_ShadowSoftness),dot(n,light)*.5+.5);
+ float3 added=(base*direct+highlight*spec*_SpecularColor.rgb)*_LightColor0.rgb*atten*_AdditionalLights*(1-_Unlit)*(1-unshaded);
+#ifdef GIN_SKIN
+ added+=ginSkinSpecular(skin,light,view)*_SpecularColor.rgb*_LightColor0.rgb*atten*_AdditionalLights*(1-_Unlit)*glossKeep;
+#endif
+
+ if(_CinematicLighting>.0001){
+  float3 physicallyLit=ginCinematicDirect(base,n,light,view,rough,metal,spec,_LightColor0.rgb,atten);
+  added=lerp(added,physicallyLit*_AdditionalLights*(1-_Unlit)*(1-unshaded),saturate(_CinematicLighting));
+ }
+ return fixed4(added*(1-overlayMask),opacity);
+#endif
+ // Derivatives are taken before any material-dependent branch.
+ float hw=fwidth(hGeo);
+ float3 legacyTone=coloredRamp(h);
+ float genshin=step(.5,_GenshinLighting);
+ float3 result;
+ float lit=band;
+ // Flattened: both sides are arithmetic only, and D3D9 may not sink fwidth() into a branch.
+ UNITY_FLATTEN if(genshin>.5){
+  base=ginDecodeAlbedo(base);
+  float3 gtone=ginGenshinTone(hGeo,hw,unshaded,cast,n.y*.5+.5,lit);
+  lighting=ginLightTint(lc,unshaded);band=lit;
+  // Shadowed albedo keeps its lightness but gains saturation, so shade reads as a deeper
+  // colour instead of a grey veil.
+  float3 shadowBase=max(lerp(ginLuma(base).xxx,base,1+max(_ShadowChroma,0)),0);
+  result=lerp(shadowBase,base,lit)*gtone*lighting*_LitBrightness;
+ }else{
+  float3 tone=lerp(legacyTone,float3(1,1,1),unshaded);
+  result=base*tone*lighting*_Brightness;
+ }
+#ifdef GIN_HITOMI
+ result+=ginEyeLight(eye,base,light,view,lighting,band)+eyeHighlights.rgb*max(_EyeHighlightGlow,0);
+#else
+ result+=highlight*spec*_SpecularColor.rgb*lerp(float3(1,1,1),base,metal)*lighting*band;
+#endif
+#ifdef GIN_SKIN
+ result+=(ginSkinSpecular(skin,light,view)*band+ginSkinSky(skin,view)*lerp(.4,1,band))*_SpecularColor.rgb*lighting*glossKeep;
+#endif
+#ifdef GIN_SKIN
+ // Native detail mask, red: painted highlights.
+ result+=pow(saturate(detailMask.r*1.667),3)*_SpecularColor.rgb*max(_DetailSpecular,0)*lit*lighting*glossKeep;
+#endif
+
+#ifndef GIN_SIMPLE
+ if(_MatCapStrength>.0001&&metal>.0001){
+  float3 vn=mul((float3x3)UNITY_MATRIX_V,n);float a=radians(_MatCapRotation);
+  float2 m=float2(vn.x*cos(a)-vn.y*sin(a),vn.x*sin(a)+vn.y*cos(a))*.49+.5;
+  float3 cap=studioMatCap(m,rough);
+  if(_UseMatCapTexture>.5)cap=tex2Dbias(_MatCapTex,float4(m,0,rough*5)).rgb;
+  float3 metalTone=lerp(_MetalShadowColor.rgb,float3(1,1,1),lerp(band,h,_MetalDetailedShadow));
+  result=lerp(result,base*(.20+cap*_MatCapColor.rgb*1.8)*metalTone*lighting,saturate(metal*_MatCapStrength));
+ }
+
+#endif
+ if(_HairSpecular>.0001){
+  float3 strand=safeNormal(lerp(bitangent,tangent,_HairDirection)+n*_HairSpecularShift);
+  float d=dot(strand,halfv),hair=pow(saturate(1-d*d),lerp(160,4,_HairSpecularWidth));
+  result+=_SpecularColor.rgb*hair*_HairSpecular*band*lighting;
+ }
+
+ if(_CinematicLighting>.0001&&genshin<.5){
+  float shadow=lerp(1,atten,saturate(_ReceiveShadows)*(1-step(.5,_UseCustomLight)));
+  float ambient=saturate(_Ambient),occlusion=lerp(1,ao,saturate(_AOStrength));
+  float3 indirect=base*(1-saturate(metal))*_CinematicAmbientColor.rgb*ambient*occlusion;
+  float3 direct=ginCinematicDirect(base,n,light,view,rough,metal,spec,lighting,shadow)*(1-ambient);
+  float3 cinematic=(indirect+direct)*_Brightness;
+  cinematic*=lerp(float3(1,1,1),coloredRamp(h),saturate(_CinematicRampMix));
+  if(_CinematicEnvironment>.0001){
+   float nv=saturate(abs(dot(n,view))),r=clamp(rough,.10,.98);
+   float3 f0=lerp(float3(.04,.04,.04),saturate(base),saturate(metal));
+   float3 f=f0+(1-f0)*pow(1-nv,5);
+   float3 environment=tex2Dbias(_ReflectionTex,float4(sphereUV(reflect(-view,n)),0,r*5)).rgb;
+   cinematic+=environment*f*_CinematicEnvironment*(1-r*.65)*occlusion;
+  }
+  cinematic=lerp(cinematic,base,saturate(unshaded));
+  result=lerp(result,cinematic,saturate(_CinematicLighting));
+ }
+ float fresnel=pow(1-saturate(abs(dot(n,view))),4);
+ float rimEdge=1-saturate(abs(dot(n,view))),rimW=fwidth(rimEdge);
+ if(genshin>.5){
+  if(_GRimStrength>.0001)result+=ginGenshinRim(rimEdge,rimW,dot(n,light))*_GRimStrength*_GRimColor.rgb*(base+.04)*lighting*glossKeep;
+#ifdef GIN_SKIN
+  // Soft grazing-angle sheen (the pale bloom of fine skin texture): wide falloff, no edge,
+  // dimmer inside shadow so it never reads as a light source of its own.
+  if(_SheenStrength>.0001)result+=_SheenColor.rgb*pow(rimEdge,max(_SheenPower,.1))*_SheenStrength*lerp(.45,1,lit)*lighting*glossKeep;
+#endif
+ }else{
+ if(_RimStrength>.0001)result+=_RimColor.rgb*pow(1-saturate(abs(dot(n,view))),max(.1,_RimPower))*_RimStrength;
+ if(_DepthRimStrength>.0001){
+  float eyeDepth=-mul(UNITY_MATRIX_V,float4(i.world,1)).z;
+  float2 suv=i.screen.xy/i.screen.w,off=mul((float3x3)UNITY_MATRIX_V,n).xy/max(float2(1,1),_ScreenParams.xy)*_DepthRimWidth;
+  float outside=depthEye(SAMPLE_DEPTH_TEXTURE(_CameraDepthTexture,suv+off));
+  float rim=smoothstep(_DepthRimThreshold,_DepthRimThreshold*2,outside-eyeDepth);
+  result+=_RimColor.rgb*rim*_DepthRimStrength*saturate(dot(n,light)*.5+.5);
+ }
+ }
+#if (defined(GIN_ALPHA) && !defined(GIN_SIMPLE)) || defined(GIN_WATER)
+ float3 reflected=tex2D(_ReflectionTex,sphereUV(reflect(-view,n))).rgb;
+#ifdef GIN_WATER
+ result=lerp(result,reflected,saturate((.04+fresnel*_WaterFresnel)*_WaterReflection));
+ if(_FoamWidth>.0001&&_FoamStrength>.0001)result+=_FoamColor.rgb*(1-smoothstep(0,_FoamWidth,waterDelta))*_FoamStrength;
+#else
+ result=lerp(result,reflected,saturate(fresnel*.4*spec));
+#endif
+#endif
+#ifdef GIN_SKIN
+ // Skin overlays with Keep Color: the painted colour, darkened only by the shadow tint.
+ result=result*(1-overlayMask)+overlayFlat*lerp(_ShadowTint.rgb,float3(1,1,1),lit)*lighting;
+#endif
+ result=lerp(result,base,_Unlit);
+ // Re-encode for the selected Studio filter; emission stays additive after it.
+ if(genshin>.5)result=ginEncodeOutput(result);
+ if(_EmissionStrength>.0001){float4 e=tex2D(_EmissionMap,uv);float3 emission=_EmissionChannel<-.5?e.rgb:ginChannel(e,_EmissionChannel).xxx;
+  result+=emission*_EmissionColor.rgb*lerp(1,t.a,_EmissionFromAlpha)*_EmissionStrength*max(0,1+_Pulse*sin(time*_PulseSpeed));}
+ result+=edge*_DissolveEdgeColor.rgb*_DissolveEdgeStrength;
+#ifdef GIN_EYE_OVERLAY
+ float sceneDepth=depthEye(SAMPLE_DEPTH_TEXTURE_PROJ(_CameraDepthTexture,UNITY_PROJ_COORD(i.screen)));
+ float eyeDepth=-mul(UNITY_MATRIX_V,float4(i.world,1)).z;clip(_EyeThroughDepthMax-max(0,eyeDepth-sceneDepth));
+ float chroma=max(t.r,max(t.g,t.b))-min(t.r,min(t.g,t.b)),luma=dot(t.rgb,float3(.2126,.7152,.0722));
+ opacity*=_EyeThroughStrength*lerp(1,saturate(chroma*3+(1-luma)*.8),_IrisMaskFromColor);
+#endif
+#if defined(GIN_ALPHA) && !defined(GIN_WATER)
+ // Sheer fabric (tights, veils): the view ray crosses more threads at grazing angles, so the
+ // cloth turns opaque towards the silhouette and lets the skin show where it faces the camera.
+ if(_SheerStrength>.0001)opacity+=(1-opacity)*pow(1-saturate(abs(dot(n,view))),max(_SheerPower,.1))*saturate(_SheerStrength)*step(.00001,opacity);
+#endif
+ clip(opacity-.00001);return fixed4(result,opacity);
+}

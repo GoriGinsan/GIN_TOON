@@ -1,0 +1,5 @@
+*.zipmod
+*.unity3d
+*.meta
+Library/
+Temp/

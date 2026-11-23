@@ -1,0 +1,1790 @@
+<?xml version='1.0' encoding='utf-8'?>
+<manifest schema-ver="1">
+  <guid>local.kkworkshop.0a52b20541f5.gin-toon-shaders</guid>
+  <name>GIN Toon Shaders</name>
+  <version>2.0.0</version>
+  <author>GIN</author>
+  <description>GIN toon shader profiles. Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters (Day / MOD_A / Night / between Day and MOD_A). Skin adds scatter, sheen, fine skin texture and sweat; the iris profile adds depth, eyelid shadow and light effects; alpha adds sheer fabric. Map and item profiles keep legacy lighting.</description>
+  <game>Koikatsu</game>
+  <game>Koikatsu Sunshine</game>
+  <MaterialEditor>
+    <Shader Name="GIN/Toon Shader_Add" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_add" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="Ambient" Type="Float" Range="0,1" />
+      <Property Name="Brightness" Type="Float" Range="0,2" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" />
+      <Property Name="EmissionColor" Type="Color" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" Hidden="true" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" />
+      <Property Name="Pulse" Type="Float" Range="0,1" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" />
+      <Property Name="StartColor" Type="Color" />
+      <Property Name="EndColor" Type="Color" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" />
+      <Property Name="ManualTime" Type="Float" />
+      <Property Name="TimeSpeed" Type="Float" />
+      <Property Name="TimeOffset" Type="Float" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" />
+      <Property Name="UVRotationSpeed" Type="Float" />
+      <Property Name="PulseSpeed" Type="Float" />
+      <Property Name="DissolveMap" Type="Texture" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" />
+      <Property Name="DissolveEdgeColor" Type="Color" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TransparentZWrite" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" Hidden="true" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="AlphaClip" Type="Float" Range="0,1" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" />
+      <Property Name="CinematicAmbientColor" Type="Color" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" Hidden="true" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" Hidden="true" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.76,0.8,0.89,1" Hidden="true" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" Hidden="true" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" Hidden="true" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" Hidden="true" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" Hidden="true" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" Hidden="true" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_alpha" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_alpha" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" Hidden="true" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="Ambient" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" />
+      <Property Name="EmissionColor" Type="Color" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" Hidden="true" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" Hidden="true" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" Hidden="true" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="StartColor" Type="Color" Hidden="true" />
+      <Property Name="EndColor" Type="Color" Hidden="true" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" Hidden="true" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TransparentZWrite" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="AlphaClip" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AlphaDepthPrepass" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AlphaDepthThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="AlphaSolidify" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicAmbientColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" Hidden="true" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.66,0.66,0.82,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1.05" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1.15" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.2" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.5" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="0.25" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0.35" />
+      <Property Name="SheerStrength" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SheerPower" Type="Float" Range="0.5,8" DefaultValue="2" />
+      <Property Name="ColorMask" Type="Texture" />
+      <Property Name="Color2" Type="Color" />
+      <Property Name="Color3" Type="Color" />
+      <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_base" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="Ambient" Type="Float" Range="0,1" />
+      <Property Name="Brightness" Type="Float" Range="0,2" />
+      <Property Name="Metallic" Type="Float" Range="0,1" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" Hidden="true" />
+      <Property Name="EmissionColor" Type="Color" Hidden="true" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" />
+      <Property Name="CustomLightColor" Type="Color" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" />
+      <Property Name="StartColor" Type="Color" />
+      <Property Name="EndColor" Type="Color" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" />
+      <Property Name="PackedMap" Type="Texture" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" />
+      <Property Name="MatCapColor" Type="Color" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" />
+      <Property Name="MetalShadowColor" Type="Color" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" />
+      <Property Name="SpecularColor" Type="Color" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" />
+      <Property Name="CinematicAmbientColor" Type="Color" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" Hidden="true" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" Hidden="true" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.76,0.8,0.89,1" Hidden="true" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" Hidden="true" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" Hidden="true" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" Hidden="true" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" Hidden="true" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" Hidden="true" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="ColorMask" Type="Texture" />
+      <Property Name="Color2" Type="Color" />
+      <Property Name="Color3" Type="Color" />
+      <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_Clothes" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_clothes" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" DefaultValue="0.6,0.6,0.6,1" Hidden="true" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="Ambient" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" />
+      <Property Name="EmissionColor" Type="Color" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" Hidden="true" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" Hidden="true" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="StartColor" Type="Color" Hidden="true" />
+      <Property Name="EndColor" Type="Color" Hidden="true" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" Hidden="true" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicAmbientColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" Hidden="true" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.66,0.66,0.82,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1.05" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1.15" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.2" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.5" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="0.25" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0.35" />
+      <Property Name="ColorMask" Type="Texture" />
+      <Property Name="Color2" Type="Color" />
+      <Property Name="Color3" Type="Color" />
+      <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_Hair" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_hair" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" DefaultValue="0.6,0.6,0.6,1" Hidden="true" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="Ambient" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" Hidden="true" />
+      <Property Name="EmissionColor" Type="Color" Hidden="true" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" Hidden="true" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" Hidden="true" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" Hidden="true" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="StartColor" Type="Color" Hidden="true" />
+      <Property Name="EndColor" Type="Color" Hidden="true" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" Hidden="true" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" Hidden="true" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicAmbientColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" Hidden="true" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.74,0.75,0.88,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1.6" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.5" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_HairAdd" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_hairadd" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" Hidden="true" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="Ambient" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EmissionMap" Type="Texture" Hidden="true" />
+      <Property Name="EmissionColor" Type="Color" Hidden="true" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" Hidden="true" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" Hidden="true" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" Hidden="true" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="StartColor" Type="Color" Hidden="true" />
+      <Property Name="EndColor" Type="Color" Hidden="true" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" Hidden="true" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TransparentZWrite" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" Hidden="true" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicAmbientColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" Hidden="true" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.74,0.75,0.88,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1.6" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.5" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_Hitomi" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_hitomi" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowColor" Type="Color" Hidden="true" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="Ambient" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EmissionMap" Type="Texture" Hidden="true" />
+      <Property Name="EmissionColor" Type="Color" Hidden="true" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" Hidden="true" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" Hidden="true" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" Hidden="true" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="StartColor" Type="Color" Hidden="true" />
+      <Property Name="EndColor" Type="Color" Hidden="true" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" Hidden="true" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" Hidden="true" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="overtex1" Type="Texture" Hidden="true" />
+      <Property Name="overcolor1" Type="Color" Hidden="true" />
+      <Property Name="overtex2" Type="Texture" Hidden="true" />
+      <Property Name="overcolor2" Type="Color" Hidden="true" />
+      <Property Name="TransparentZWrite" Type="Float" Hidden="true" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicAmbientColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" Hidden="true" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0" Hidden="true" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" Hidden="true" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="1,1,1,1" Hidden="true" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,1,1,1" Hidden="true" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" Hidden="true" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1.6" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0" Hidden="true" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" Hidden="true" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.5" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="EyeDepth" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="EyePupilSize" Type="Float" Range="0.5,1.6" DefaultValue="1" />
+      <Property Name="EyeIrisSize" Type="Float" Range="0.5,1.5" DefaultValue="1" />
+      <Property Name="EyeLidShadow" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="EyeLidShadowHeight" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="EyeLimbus" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="EyeFiber" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="EyeCaustic" Type="Float" Range="0,2" DefaultValue="0" />
+      <Property Name="EyeGlow" Type="Float" Range="0,2" DefaultValue="0" />
+      <Property Name="EyeHighlightGlow" Type="Float" Range="0,2" DefaultValue="0" />
+      <Property Name="EyeShimmer" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="EyeShimmerSpeed" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="EyeMatCap" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="EyeLidShadowColor" Type="Color" DefaultValue="0.42,0.38,0.6,1" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_Item" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_item" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="Ambient" Type="Float" Range="0,1" />
+      <Property Name="Brightness" Type="Float" Range="0,2" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" Hidden="true" />
+      <Property Name="EmissionColor" Type="Color" Hidden="true" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" />
+      <Property Name="StartColor" Type="Color" />
+      <Property Name="EndColor" Type="Color" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" />
+      <Property Name="CinematicAmbientColor" Type="Color" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" Hidden="true" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" Hidden="true" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.76,0.8,0.89,1" Hidden="true" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" Hidden="true" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" Hidden="true" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" Hidden="true" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" Hidden="true" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" Hidden="true" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="ColorMask" Type="Texture" />
+      <Property Name="Color2" Type="Color" />
+      <Property Name="Color3" Type="Color" />
+      <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_Metal" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_metal" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" DefaultValue="0.6,0.6,0.6,1" Hidden="true" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="Ambient" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="Metallic" Type="Float" Range="0,1" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" Hidden="true" />
+      <Property Name="EmissionColor" Type="Color" Hidden="true" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" Hidden="true" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" Hidden="true" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="StartColor" Type="Color" Hidden="true" />
+      <Property Name="EndColor" Type="Color" Hidden="true" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" />
+      <Property Name="MatCapColor" Type="Color" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" Hidden="true" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicAmbientColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" Hidden="true" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.66,0.66,0.82,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1.05" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1.15" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.2" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.5" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="0.25" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0.35" />
+      <Property Name="ColorMask" Type="Texture" />
+      <Property Name="Color2" Type="Color" />
+      <Property Name="Color3" Type="Color" />
+      <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_Skin" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_skin" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowColor" Type="Color" DefaultValue="1,0.9,0.9,1" Hidden="true" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="Ambient" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" />
+      <Property Name="EmissionColor" Type="Color" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" Hidden="true" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" Hidden="true" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" Hidden="true" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" Hidden="true" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CustomLightColor" Type="Color" Hidden="true" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" Hidden="true" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="StartColor" Type="Color" Hidden="true" />
+      <Property Name="EndColor" Type="Color" Hidden="true" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" Hidden="true" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ManualTime" Type="Float" Hidden="true" />
+      <Property Name="TimeSpeed" Type="Float" Hidden="true" />
+      <Property Name="TimeOffset" Type="Float" Hidden="true" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Color" Type="Color" Hidden="true" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="UseNativeSkin" Type="Float" Hidden="true" />
+      <Property Name="overtex1" Type="Texture" Hidden="true" />
+      <Property Name="overcolor1" Type="Color" Hidden="true" />
+      <Property Name="overtex2" Type="Texture" Hidden="true" />
+      <Property Name="overcolor2" Type="Color" Hidden="true" />
+      <Property Name="overtex3" Type="Texture" Hidden="true" />
+      <Property Name="overcolor3" Type="Color" Hidden="true" />
+      <Property Name="AlphaMask" Type="Texture" />
+      <Property Name="alpha_a" Type="Float" Range="0,1" />
+      <Property Name="alpha_b" Type="Float" Range="0,1" />
+      <Property Name="nipsize" Type="Float" Range="0,1" />
+      <Property Name="nip" Type="Float" Range="0,1" />
+      <Property Name="nip_specular" Type="Float" Range="0,1" />
+      <Property Name="tex1mask" Type="Float" Range="0,1" />
+      <Property Name="NormalMap" Type="Texture" />
+      <Property Name="UseClothingMask" Type="Float" Range="0,1" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicAmbientColor" Type="Color" Hidden="true" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" Hidden="true" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.47" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.5" DefaultValue="0.24" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.99,0.905,0.92,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.81,0.81,1" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.25" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="0.93" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1.05" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.15" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.95,0.95,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="2" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ScatterWidth" Type="Float" Range="0,0.6" DefaultValue="0.3" />
+      <Property Name="ScatterColor" Type="Color" DefaultValue="1,0.42,0.36,1" />
+      <Property Name="SkinPink" Type="Float" Range="0,1" DefaultValue="0.65" />
+      <Property Name="SheenStrength" Type="Float" Range="0,1" DefaultValue="0.18" />
+      <Property Name="SheenPower" Type="Float" Range="0.5,8" DefaultValue="2.5" />
+      <Property Name="SheenColor" Type="Color" DefaultValue="1,0.93,0.95,1" />
+      <Property Name="FormShade" Type="Float" Range="0,1" DefaultValue="0.9" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="ClothingMaskCutoff" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="NormalMapDetail" Type="Texture" />
+      <Property Name="DetailNormalMapScale" Type="Float" Range="0,2" />
+      <Property Name="DetailMask" Type="Texture" />
+      <Property Name="DiffuseNormal" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="NormalStretchFade" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="DetailShadow" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="DetailSpecular" Type="Float" Range="0,2" DefaultValue="0" />
+      <Property Name="SkinOverlay1" Type="Texture" />
+      <Property Name="SkinOverlayColor1" Type="Color" DefaultValue="1,1,1,1" />
+      <Property Name="SkinOverlayStrength1" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="SkinOverlayKeepColor1" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinOverlay2" Type="Texture" />
+      <Property Name="SkinOverlayColor2" Type="Color" DefaultValue="1,1,1,1" />
+      <Property Name="SkinOverlayStrength2" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="SkinOverlayKeepColor2" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinOverlay3" Type="Texture" />
+      <Property Name="SkinOverlayColor3" Type="Color" DefaultValue="1,1,1,1" />
+      <Property Name="SkinOverlayStrength3" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="SkinOverlayKeepColor3" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="PaintKeepColor" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="PaintDensity" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinGloss" Type="Float" Range="0,3" DefaultValue="0" />
+      <Property Name="SkinGlossSmoothness" Type="Float" Range="0,1" DefaultValue="0.45" />
+      <Property Name="SkinMicro" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="SkinMicroSize" Type="Float" Range="0.2,4" DefaultValue="0.5" />
+      <Property Name="SkinSweat" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinDroplets" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinDropletSize" Type="Float" Range="0.5,5" DefaultValue="1.5" />
+      <Property Name="SkinWetGloss" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="SkinSky" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="SkinWetDepth" Type="Float" Range="0,1" DefaultValue="0.5" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_water" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_water" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="BaseTint" Type="Color" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" />
+      <Property Name="ShadowColor" Type="Color" />
+      <Property Name="ShadowThreshold" Type="Float" Range="0,1" />
+      <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="Ambient" Type="Float" Range="0,1" />
+      <Property Name="Brightness" Type="Float" Range="0,2" />
+      <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Specular" Type="Float" Range="0,1" />
+      <Property Name="EmissionMap" Type="Texture" />
+      <Property Name="EmissionColor" Type="Color" />
+      <Property Name="EmissionStrength" Type="Float" Range="0,3" />
+      <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BumpMap" Type="Texture" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="ReflectionTex" Type="Texture" />
+      <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TerrainSplat" Type="Float" Hidden="true" />
+      <Property Name="SoilTex" Type="Texture" Hidden="true" />
+      <Property Name="RockTex" Type="Texture" Hidden="true" />
+      <Property Name="TerrainTiling" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMin" Type="Float" Hidden="true" />
+      <Property Name="MacroTintMax" Type="Float" Hidden="true" />
+      <Property Name="Unlit" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FlowSpeed" Type="Float" Range="0,.1" />
+      <Property Name="ScrollX" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="ScrollY" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="Pulse" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Sky" Type="Float" Hidden="true" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="OutlineWidth" Type="Float" Range="0,.01" Hidden="true" />
+      <Property Name="SrcBlend" Type="Float" Hidden="true" />
+      <Property Name="DstBlend" Type="Float" Hidden="true" />
+      <Property Name="ZWrite" Type="Float" Hidden="true" />
+      <Property Name="RimColor" Type="Color" />
+      <Property Name="RimStrength" Type="Float" Range="0,2" />
+      <Property Name="RimPower" Type="Float" Range=".1,12" />
+      <Property Name="SSSColor" Type="Color" Hidden="true" />
+      <Property Name="SSSStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandColor" Type="Color" Hidden="true" />
+      <Property Name="BandStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="BandWidth" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="AOMap" Type="Texture" Hidden="true" />
+      <Property Name="AOStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="UseCustomLight" Type="Float" Range="0,1" />
+      <Property Name="CustomLightColor" Type="Color" />
+      <Property Name="LightYaw" Type="Float" Range="-180,180" />
+      <Property Name="LightPitch" Type="Float" Range="-90,90" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="ReceiveShadows" Type="Float" Range="0,1" />
+      <Property Name="EyeThroughStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="RampStrength" Type="Float" Range="0,1" />
+      <Property Name="StartColor" Type="Color" />
+      <Property Name="EndColor" Type="Color" />
+      <Property Name="SSSWidth" Type="Float" Range=".02,.8" Hidden="true" />
+      <Property Name="UnshadedMap" Type="Texture" Hidden="true" />
+      <Property Name="UnshadedStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="PackedMap" Type="Texture" Hidden="true" />
+      <Property Name="UsePackedMap" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceSDF" Type="Texture" Hidden="true" />
+      <Property Name="UseFaceSDF" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="FaceYaw" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="FaceSoftness" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="LightTintStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapTex" Type="Texture" Hidden="true" />
+      <Property Name="UseMatCapTexture" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapStrength" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="MatCapColor" Type="Color" Hidden="true" />
+      <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
+      <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" />
+      <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
+      <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
+      <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
+      <Property Name="HairSpecular" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularWidth" Type="Float" Range=".01,1" Hidden="true" />
+      <Property Name="RampWidth" Type="Float" Range="0,.5" />
+      <Property Name="RampHardness" Type="Float" Range="0,1" />
+      <Property Name="AOChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
+      <Property Name="LightIntensityInfluence" Type="Float" Range="0,1" />
+      <Property Name="AdditionalLights" Type="Float" Range="0,2" />
+      <Property Name="TimeMode" Type="Float" Range="0,1" />
+      <Property Name="ManualTime" Type="Float" />
+      <Property Name="TimeSpeed" Type="Float" />
+      <Property Name="TimeOffset" Type="Float" />
+      <Property Name="UVRotation" Type="Float" Range="-180,180" Hidden="true" />
+      <Property Name="UVRotationSpeed" Type="Float" Hidden="true" />
+      <Property Name="PulseSpeed" Type="Float" Hidden="true" />
+      <Property Name="DissolveMap" Type="Texture" Hidden="true" />
+      <Property Name="Dissolve" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="DissolveChannel" Type="Float" Range="0,3" Hidden="true" />
+      <Property Name="DissolveEdgeWidth" Type="Float" Range=".001,.3" Hidden="true" />
+      <Property Name="DissolveEdgeColor" Type="Color" Hidden="true" />
+      <Property Name="DissolveEdgeStrength" Type="Float" Range="0,10" Hidden="true" />
+      <Property Name="EmissionChannel" Type="Float" Range="-1,3" Hidden="true" />
+      <Property Name="ZTest" Type="Float" Range="1,8" Hidden="true" />
+      <Property Name="CastShadows" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="TransparentZWrite" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="EyeThroughEnabled" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="HairStencilRef" Type="Float" Range="1,127" Hidden="true" />
+      <Property Name="Wetness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WetSmoothness" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="WaterNormalScale" Type="Float" Range=".1,8" />
+      <Property Name="WaterNormalStrength" Type="Float" Range="0,2" />
+      <Property Name="WaterFresnel" Type="Float" Range="0,1" />
+      <Property Name="WaterReflection" Type="Float" Range="0,1" />
+      <Property Name="DepthFade" Type="Float" Range="0,5" />
+      <Property Name="FoamWidth" Type="Float" Range="0,2" />
+      <Property Name="FoamStrength" Type="Float" Range="0,2" />
+      <Property Name="FoamColor" Type="Color" />
+      <Property Name="Color" Type="Color" Hidden="true" />
+      <Property Name="alpha" Type="Float" Hidden="true" />
+      <Property Name="OutlineColor" Type="Color" Hidden="true" />
+      <Property Name="AlphaClip" Type="Float" Range="0,1" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" />
+      <Property Name="CinematicAmbientColor" Type="Color" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" />
+      <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
+      <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.52" Hidden="true" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.2" DefaultValue="0.015" Hidden="true" />
+      <Property Name="ShadowTint" Type="Color" DefaultValue="0.76,0.8,0.89,1" Hidden="true" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.96,0.84,1" Hidden="true" />
+      <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.12" Hidden="true" />
+      <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" Hidden="true" />
+      <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
+      <Property Name="LitBrightness" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="TextureGamma" Type="Float" Range="0.5,3" DefaultValue="1" />
+      <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1" Hidden="true" />
+      <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.5" Hidden="true" />
+      <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.96,0.9,1" Hidden="true" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1" />
+      <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.7" />
+      <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
+    </Shader>
+    <Shader Name="GIN/Toon Shader_Wet" AssetBundle="chara/gin/gin-toon-shaders/registration_r27.unity3d" Asset="gin_shader_wet" ShaderOptimization="true">
+      <Property Name="MainTex" Type="Texture" />
+      <Property Name="Opacity" Type="Float" Range="0,1" />
+      <Property Name="Wetness" Type="Float" Range="0,1" />
+      <Property Name="WetDarkening" Type="Float" Range="0,1" />
+      <Property Name="Specular" Type="Float" Range="0,3" />
+      <Property Name="SpecularColor" Type="Color" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" />
+      <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" />
+      <Property Name="BumpMap" Type="Texture" />
+      <Property Name="UseNormalMap" Type="Float" Range="0,1" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="NormalEncoding" Type="Float" Range="0,1" />
+      <Property Name="NormalFlipY" Type="Float" Range="0,1" />
+      <Property Name="Droplets" Type="Float" Range="0,1" />
+      <Property Name="DropletTiling" Type="Float" Range="5,100" />
+      <Property Name="Cull" Type="Float" />
+      <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
+      <Property Name="CinematicLighting" Type="Float" Range="0,1" />
+      <Property Name="CinematicRampMix" Type="Float" Range="0,1" />
+      <Property Name="CinematicAmbientColor" Type="Color" />
+      <Property Name="CinematicSpecular" Type="Float" Range="0,2" />
+      <Property Name="CinematicEnvironment" Type="Float" Range="0,1" />
+      <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" />
+    </Shader>
+  </MaterialEditor>
+</manifest>

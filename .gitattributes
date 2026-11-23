@@ -1,0 +1,3 @@
+* text=auto
+*.shader text eol=lf
+*.cginc text eol=lf
