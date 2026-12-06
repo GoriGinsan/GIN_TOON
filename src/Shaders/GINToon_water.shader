@@ -45,7 +45,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _CastShadowSoftness("Cast Shadow Softness",Range(0,1))=.7
  _FilterStrength("Studio Filter Compensation",Range(0,1))=1
  _ShadowChroma("Shadow Saturation",Range(0,1))=0
- _GINShaderRevision("GIN Shader Revision",Float)=18
+ _GINShaderRevision("GIN Shader Revision",Float)=21
  _RampStrength("Colored Ramp Strength",Range(0,1))=.65
  _StartColor("Light Border Color",Color)=(1,.956,.78,1) _EndColor("Shadow Border Color",Color)=(1,.86,.67,1)
  _SSSWidth("Transition Width",Range(.02,.8))=.3
@@ -119,7 +119,7 @@ CGPROGRAM
 #include "GINToonCoverage.cginc"
 #include "GINNativeLayers.cginc"
 struct shadowOut {V2F_SHADOW_CASTER;float2 uv:TEXCOORD1;};
-shadowOut vertShadow(appdata_base v){shadowOut o;o.uv=v.texcoord;TRANSFER_SHADOW_CASTER_NORMALOFFSET(o);return o;}
+shadowOut vertShadow(appdata_base v){shadowOut o;o.uv=v.texcoord;v.vertex.xyz+=ginInflate(v.texcoord.xy,v.normal);TRANSFER_SHADOW_CASTER_NORMALOFFSET(o);return o;}
 float4 fragShadow(shadowOut i):SV_Target{clip(.5-_Sky);clip(_CastShadows-.5);
 #ifdef GIN_SKIN
 ginSkinClip(i.uv);

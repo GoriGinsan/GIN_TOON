@@ -11,6 +11,27 @@ float _AlphaSolidify;
 float _Opacity,_UseTextureAlpha,_Cutoff,_Sky,_ScrollX,_ScrollY,_FlowSpeed;
 float _TimeMode,_ManualTime,_TimeSpeed,_TimeOffset,_UVRotation,_UVRotationSpeed;
 float _Dissolve,_DissolveChannel,_DissolveEdgeWidth,_DissolveEdgeStrength,_CastShadows;
+// r28: Thickness Offset. Vertices move along the normal by a world-space distance in millimetres, scaled by the
+// red channel of a mask on the first UV. Every pass (colour, outline, depth, shadow) calls this with the same
+// inputs, so they stay on the same surface. At 0 the vertex is returned untouched.
+sampler2D _InflateMask;float4 _InflateMask_ST;float _Inflate;
+float3 ginInflate(float2 uv,float3 normal){
+ float3 n=mul(normal,(float3x3)unity_WorldToObject);float l=dot(n,n);
+ float w=tex2Dlod(_InflateMask,float4(uv*_InflateMask_ST.xy+_InflateMask_ST.zw,0,0)).r;
+ float3 offset=mul((float3x3)unity_WorldToObject,n*(l>1e-12?rsqrt(l):0))*(_Inflate*.001*w);
+ return _Inflate==0?float3(0,0,0):offset;
+}
+// A step along the normal of a given length in metres of the world, whatever the scale of the object.
+float3 ginAlongNormal(float3 normal,float metres){
+ float3 n=mul(normal,(float3x3)unity_WorldToObject);float l=dot(n,n);
+ return mul((float3x3)unity_WorldToObject,n*(l>1e-12?rsqrt(l):0))*metres;
+}
+// r30 Tess profiles: values shared by the tessellation stage of every pass and by the lighting.
+#ifdef GIN_TESS
+float _Tessellation,_TessEdgeLength,_TessMin,_TessMax,_TessSmooth,_DisplaceStrength,_DisplaceMiddle,_DisplaceNormal;
+float4 _TessSmoothMap_ST,_DisplaceMap_ST,_DisplaceMap_TexelSize;
+UNITY_DECLARE_TEX2D(_TessSmoothMap);UNITY_DECLARE_TEX2D(_DisplaceMap);
+#endif
 float ginTime(){return lerp(_Time.y,_ManualTime,step(.5,_TimeMode))*_TimeSpeed+_TimeOffset;}
 float ginChannel(float4 v,float c){float n=floor(c+.5);return n<.5?v.r:n<1.5?v.g:n<2.5?v.b:v.a;}
 float2 ginUV(float2 uv){

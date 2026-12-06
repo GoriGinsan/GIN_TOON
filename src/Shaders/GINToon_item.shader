@@ -49,7 +49,39 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _Color2("Native Color 2",Color)=(1,1,1,1)
  _Color3("Native Color 3",Color)=(1,1,1,1)
  _UseColorMask("Use Color Mask",Range(0,1))=1
- _GINShaderRevision("GIN Shader Revision",Float)=18
+ _GINShaderRevision("GIN Shader Revision",Float)=21
+ _UserAlphaMask("User Alpha Mask (black is hidden)",2D)="white"{}
+ _UserAlphaMaskCutoff("User Alpha Mask Cutoff",Range(0,1))=.5
+ _UserAlphaMaskInvert("User Alpha Mask Invert",Range(0,1))=0
+ _Inflate("Thickness Offset mm",Range(-10,10))=0
+ _InflateMask("Thickness Offset Mask R",2D)="white"{}
+ _RoundShade("Round Shade",Range(0,1))=0
+ _RoundShadePower("Round Shade Falloff",Range(.5,8))=2.5
+ _RoundShadeColor("Round Shade Color",Color)=(.66,.64,.78,1)
+ _ContactShadow("Contact Shadow",Range(0,1))=0
+ _ContactShadowWidth("Contact Shadow Width cm",Range(0,6))=1.2
+ _ContactShadowColor("Contact Shadow Color",Color)=(.62,.62,.78,1)
+ _LightFlatten("Light Height Flatten",Range(0,1))=0
+ _MatCapMask("MatCap Mask R",2D)="white"{}
+ _MatCapPerspective("MatCap Perspective Correction",Range(0,1))=1
+ _MatCapWorldUp("MatCap Stays Upright",Range(0,1))=0
+ _MatCap1Tex("MatCap 1 Texture",2D)="black"{}
+ _MatCap1Preset("MatCap 1 Picture 0 Texture 1 Studio 2 Soft Top 3 Rim 4 Anime Gloss 5 Vinyl 6 Satin 7 Hair Ring 8 Volume 9 Chrome",Range(0,9))=2
+ _MatCap1Strength("MatCap 1 Strength",Range(0,2))=0
+ _MatCap1Color("MatCap 1 Color",Color)=(1,1,1,1)
+ _MatCap1Blend("MatCap 1 Blend 0 Add 1 Multiply 2 Screen 3 Mix",Range(0,3))=0
+ _MatCap1Blur("MatCap 1 Blur",Range(0,1))=0
+ _MatCap1Zoom("MatCap 1 Zoom",Range(.25,4))=1
+ _MatCap1Rotation("MatCap 1 Rotation",Range(-180,180))=0
+ _MatCap1Normal("MatCap 1 Normal Map Share",Range(0,1))=1
+ _MatCap1Shadow("MatCap 1 Dim In Shadow",Range(0,1))=.5
+ _MatCap1Albedo("MatCap 1 Tint By Base Color",Range(0,1))=0
+ _MatCap1Area("MatCap 1 Area 0 All 1-3 Color Mask RGB 4 Outside Mask",Range(0,4))=0
+ _BackFaceShade("Inner Side Shade",Range(0,1))=0
+ _BackFaceColor("Inner Side Color",Color)=(.55,.5,.6,1)
+ _FuzzStrength("Fabric Fuzz",Range(0,2))=0
+ _FuzzPower("Fabric Fuzz Falloff",Range(.5,8))=3
+ _FuzzColor("Fabric Fuzz Color",Color)=(1,1,1,1)
  _RampStrength("Colored Ramp Strength",Range(0,1))=.65
  _StartColor("Light Border Color",Color)=(1,.956,.78,1) _EndColor("Shadow Border Color",Color)=(1,.86,.67,1)
  _SSSWidth("Transition Width",Range(.02,.8))=.3
@@ -88,6 +120,7 @@ CGPROGRAM
 #pragma vertex outlineVert
 #pragma fragment outlineFrag
 #define GIN_SIMPLE 1
+#define GIN_USER_MASK 1
 #include "GINOutline.cginc"
 ENDCG
 }
@@ -100,6 +133,7 @@ CGPROGRAM
 #pragma skip_variants LIGHTMAP_ON DIRLIGHTMAP_COMBINED DYNAMICLIGHTMAP_ON VERTEXLIGHT_ON
 #pragma shader_feature GIN_VERTEX_COLOR
 #define GIN_SIMPLE 1
+#define GIN_USER_MASK 1
 #include "GINToonCore.cginc"
 ENDCG
 }
@@ -113,6 +147,7 @@ CGPROGRAM
 #pragma shader_feature GIN_VERTEX_COLOR
 #define GIN_FORWARD_ADD 1
 #define GIN_SIMPLE 1
+#define GIN_USER_MASK 1
 #include "GINToonCore.cginc"
 ENDCG
 }
@@ -123,13 +158,16 @@ CGPROGRAM
 #pragma fragment fragShadow
 #pragma multi_compile_shadowcaster
 #define GIN_SIMPLE 1
+#define GIN_USER_MASK 1
 #include "GINToonCoverage.cginc"
 #include "GINNativeLayers.cginc"
 struct shadowOut {V2F_SHADOW_CASTER;float2 uv:TEXCOORD1;};
-shadowOut vertShadow(appdata_base v){shadowOut o;o.uv=v.texcoord;TRANSFER_SHADOW_CASTER_NORMALOFFSET(o);return o;}
+shadowOut vertShadow(appdata_base v){shadowOut o;o.uv=v.texcoord;v.vertex.xyz+=ginInflate(v.texcoord.xy,v.normal);TRANSFER_SHADOW_CASTER_NORMALOFFSET(o);return o;}
 float4 fragShadow(shadowOut i):SV_Target{clip(.5-_Sky);clip(_CastShadows-.5);
 #ifdef GIN_SKIN
-ginSkinClip(i.uv);
+ginSkinClip(i.uv);ginUserMask(i.uv);
+#elif defined(GIN_USER_MASK)
+ginUserMask(TRANSFORM_TEX(i.uv,_MainTex));
 #endif
 float edge;float2 uv=ginUV(TRANSFORM_TEX(i.uv,_MainTex));ginCoverage(uv,tex2D(_MainTex,uv),edge);SHADOW_CASTER_FRAGMENT(i)}
 ENDCG

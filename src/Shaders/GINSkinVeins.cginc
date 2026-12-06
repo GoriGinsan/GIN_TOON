@@ -1,0 +1,164 @@
+// GIN skin veins and nip options, r29 (GIN original HLSL). Direct3D 11 only: included where GIN_STYLE and GIN_SKIN are set.
+// The new textures have no sampler of their own (the skin profile uses all 16 of Direct3D 11) and are read through
+// the sampler of SkinOverlay1.
+#ifndef GIN_SKIN_VEINS_INCLUDED
+#define GIN_SKIN_VEINS_INCLUDED
+UNITY_DECLARE_TEX2D_NOSAMPLER(_VeinMap);UNITY_DECLARE_TEX2D_NOSAMPLER(_VeinMask);UNITY_DECLARE_TEX2D_NOSAMPLER(_NipNormalMap);
+float4 _VeinMap_TexelSize,_VeinColor,_VeinCapillaryColor,_BreastBlueColor,_NipNormalMap_ST;
+float _VeinAmount,_VeinCount,_VeinUneven,_VeinWidth,_VeinSoftness,_VeinBreakup,_VeinRelief,_VeinCapillary,_VeinCapillaryWidth;
+float _VeinBreast,_VeinTorso,_VeinArm,_VeinHand,_VeinLeg,_VeinFoot,_BreastBlue,_BreastBlueSpread,_BreastBlueSize,_BreastBlueHeight;
+float _NipNormalFade,_NipSelfShadow,_NipSelfShadowSize,_NipNormalStrength,_NipNormalShading;
+float4 _NormalMapDetail_TexelSize;float _DetailNormalTiling;
+// The vein map stores, per channel, the distance to the edge of the nearest vein: e = 4.5 - 6 * value [mm], negative
+// inside a vein. Red: main veins. Green: + branches. Blue: + twigs. Alpha: capillaries. Black = no vein anywhere.
+// The map is an ordinary picture file for MaterialEditor, so its colour channels arrive gamma-decoded; alpha does not.
+#define GIN_VEIN_FAR 4.5
+#define GIN_VEIN_RANGE 6.0
+// Millimetres per UV unit of the body texture (median of the game's body mesh, 1.66 to 1.72 m).
+#define GIN_VEIN_MM_PER_UV 1700.0
+float4 ginVeinDistance(float2 uv,float2 dx,float2 dy){
+ float4 s=_VeinMap.SampleGrad(GIN_CAP_SAMPLER,uv,dx,dy);s.rgb=LinearToGammaSpace(s.rgb);
+ return GIN_VEIN_FAR-GIN_VEIN_RANGE*s;
+}
+// k 0..3: from 0 to 1 the main veins grow in, from 1 to 2 the branches, from 2 to 3 the twigs. Each level contains
+// the one before it, so the distance only ever shrinks and the veins lengthen and thicken without popping.
+float ginVeinLevel(float4 e,float k){
+ return k<1?e.r+(1-k)*1.6:k<2?lerp(e.r,e.g,k-1):lerp(e.g,e.b,k-2);
+}
+// Parts of the body on the body UV (x 0-0.59: front and back of trunk and legs, x 0.6-1: the two arm strips).
+// breast: the red vertex colour of the game's body mesh (the area the nipple layer is mapped on).
+float ginVeinRegion(float2 uv,float breast){
+ float arm=smoothstep(.586,.598,uv.x);
+ float hand=uv.y>.733?smoothstep(.865,.89,uv.x):1-smoothstep(.672,.697,uv.x);
+ float leg=1-smoothstep(.565,.60,uv.y),foot=1-smoothstep(.10,.125,uv.y);
+ float w=lerp(lerp(lerp(_VeinTorso,_VeinLeg,leg),_VeinFoot,foot),lerp(_VeinArm,_VeinHand,hand),arm);
+ return max(lerp(w,_VeinBreast,saturate(breast)),0);
+}
+// tint: what the skin colour is multiplied by. relief: tilt of the surface in the directions of +u and +v.
+struct GinVein {float3 tint;float2 relief;};
+// dx, dy: screen derivatives of uv, taken outside any branch. uv1: the nipple-layer UV (centre .5,.5 on the nipple).
+GinVein ginVeins(float2 uv,float2 dx,float2 dy,float2 uv1,float breast){
+ GinVein o;o.tint=1;o.relief=0;
+ if(_VeinAmount+_VeinCapillary+_BreastBlue>.0001){
+  float4 e=ginVeinDistance(uv,dx,dy);
+  float4 mask=_VeinMask.SampleGrad(GIN_CAP_SAMPLER,uv,dx,dy);
+  float region=ginVeinRegion(uv,breast);
+  // One pixel in millimetres: an edge is never sharper than the screen or the map (0.85 mm per texel) can show.
+  float px=max(length(dx),length(dy))*GIN_VEIN_MM_PER_UV;
+  float soft=max(max(_VeinSoftness,.35),px*.75);
+  // Patches about 3 cm across: where more or fewer veins show, and where a vein dives out of sight.
+  float patch=ginPatch(uv*57+float2(3.1,7.7))*.65+ginPatch(uv*131+float2(11.3,2.9))*.35;
+  float deep=ginPatch(uv*83+float2(41.7,13.3));
+  float k=clamp(saturate(_VeinCount)*3+(patch-.5)*2*saturate(_VeinUneven),0,3);
+  float d=ginVeinLevel(e,k)-_VeinWidth;
+  float cover=1-smoothstep(-soft,soft,d);
+  float show=lerp(1,smoothstep(.2,.7,deep),saturate(_VeinBreakup));
+  float a=saturate(cover*show*_VeinAmount*region*mask.r*_VeinColor.a);
+  o.tint=lerp(float3(1,1,1),_VeinColor.rgb,a);
+  if(_VeinCapillary>.0001){
+   // A thread is thinner than a texel of the map (0.85 mm), where the stored distance cannot reach its lowest value:
+   // the threshold sits 0.4 mm out, so the thread stays one unbroken line about a millimetre wide.
+   float cs=max(.3,px*.75);
+   float c=1-smoothstep(-cs,cs,e.a-.4-_VeinCapillaryWidth);
+   // Thread veins sit in patches of their own, not evenly over the whole body.
+   o.tint*=lerp(float3(1,1,1),_VeinCapillaryColor.rgb,saturate(c*_VeinCapillary*region*mask.g*_VeinCapillaryColor.a*lerp(1,smoothstep(.15,.6,patch),saturate(_VeinUneven))));
+  }
+  if(_VeinRelief>.0001){
+   // A swollen vein: the slope of a rounded ridge along the vein, from two more reads of the map.
+   float t=max(_VeinMap_TexelSize.x,1e-5)*1.5;
+   float du=ginVeinLevel(ginVeinDistance(uv+float2(t,0),dx,dy),k)-_VeinWidth-d,dv=ginVeinLevel(ginVeinDistance(uv+float2(0,t),dx,dy),k)-_VeinWidth-d;
+   float2 grad=float2(du,dv)/(t*GIN_VEIN_MM_PER_UV);
+   float w=max(soft,.8),x=saturate((d+w)/(2*w));
+   o.relief=grad*(6*x*(1-x)/(2*w))*(.9*saturate(_VeinRelief)*show*saturate(region)*mask.r);
+  }
+  if(_BreastBlue>.0001){
+   // The faint blue of breast skin: the veins seen out of focus through the skin (two blurred reads of the map,
+   // about 1.5 cm and 5 cm wide), or an even veil. Strongest on the upper side by default, fading out towards
+   // the edge of the breast. Kept faint: at full strength the skin loses about a tenth of its red.
+   float lod=.5*log2(max(max(dot(dx,dx),dot(dy,dy))*_VeinMap_TexelSize.z*_VeinMap_TexelSize.z,1e-12));
+   float near=LinearToGammaSpace(_VeinMap.SampleLevel(GIN_CAP_SAMPLER,uv,max(lod,4)).ggg).g;
+   float wide=LinearToGammaSpace(_VeinMap.SampleLevel(GIN_CAP_SAMPLER,uv,max(lod,6)).ggg).g;
+   float haze=saturate(smoothstep(.03,.38,near)*.5+smoothstep(.015,.2,wide)*.65);
+   float2 p=uv1-.5;float size=max(_BreastBlueSize,.05);
+   float area=saturate(breast)*(1-smoothstep(.2*size,.9*size,length(p)));
+   area*=saturate(1+_BreastBlueHeight*clamp(p.y*3,-1,1));
+   float b=saturate(area*lerp(haze,1,saturate(_BreastBlueSpread))*_BreastBlue*.45*mask.b*_BreastBlueColor.a);
+   o.tint*=lerp(float3(1,1,1),_BreastBlueColor.rgb,b);
+  }
+ }
+ return o;
+}
+// Nip normal map, read on the nipple-layer coordinate. MaterialEditor converts only the game's own normal-map
+// properties, so both kinds of file are decoded here: the game's packed form (x in alpha, y in green) and an
+// ordinary blue normal map (alpha 1; its channels arrive gamma-decoded).
+float2 ginNipNormal(float2 coord,float2 dx,float2 dy){
+ // frac: the borrowed sampler may clamp, and the map has to repeat when it is tiled.
+ float4 p=_NipNormalMap.SampleGrad(GIN_CAP_SAMPLER,frac(coord*_NipNormalMap_ST.xy+_NipNormalMap_ST.zw),dx*_NipNormalMap_ST.xy,dy*_NipNormalMap_ST.xy);
+ float2 packed=float2(p.a,p.g),plain=LinearToGammaSpace(p.rgb).rg;
+ return (p.a<.999?packed:plain)*2-1;
+}
+#if defined(SHADOWS_SCREEN) && !defined(UNITY_NO_SCREENSPACE_SHADOWS) && defined(DIRECTIONAL) && !defined(GIN_FORWARD_ADD)
+// The normal of the surface around a point with the point's own small shape left out (xyz, world; w: trust):
+// a plane fitted by least squares to the depth buffer around the point. Eight directions, six reads along each:
+// the inner three (.6, .8 and 1 radius) are fitted, the outer three only tell whether the surface goes on.
+// A read counts by how many of the next three reads outwards are still on the surface, so it fades out in steps
+// of a third well before the silhouette reaches it, and by how steeply the surface runs towards it (measured
+// from the depth of the inner ring, so a point on top of a bump is at no disadvantage). Near the edge of the body
+// the fit therefore leans on the side that is still there, and the trust falls as the reads that remain stop
+// spanning a plane.
+// ray: world movement per metre of view depth. tx, ty: world movement per unit of screen UV at this depth.
+float4 ginWideNormal(float2 uv,float3 world,float eyeDepth,float3 ray,float3 tx,float3 ty,float radius,float3 facing){
+ float2 scale=abs(float2(UNITY_MATRIX_P[0][0],UNITY_MATRIX_P[1][1]))*.5*radius/lerp(max(eyeDepth,.01),1,unity_OrthoParams.w);
+ static const float ring[6]={.6,.8,1,1.2,1.4,1.6};
+ float z[48],on[48];int k,j;
+ // The eight directions are turned, and the radius changed a little, from pixel to pixel: where a read drops out
+ // at the silhouette the small step that is left shows as fine grain instead of a line.
+ float grain=frac(52.9829189*frac(dot(floor(uv*_ScreenParams.xy),float2(.06711056,.00583715))));
+ float2 turn;sincos(grain*.7853982,turn.y,turn.x);
+ scale*=.9+.2*frac(grain*7.31);
+ UNITY_UNROLL for(k=0;k<8;k++){
+  float2 fixed8=float2(cos(k*.7853982),sin(k*.7853982)),dir=float2(fixed8.x*turn.x-fixed8.y*turn.y,fixed8.x*turn.y+fixed8.y*turn.x);
+  UNITY_UNROLL for(j=0;j<6;j++){
+   float d=depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,float4(uv+dir*scale*ring[j],0,0)))-eyeDepth;
+   z[k*6+j]=d;on[k*6+j]=saturate(2-abs(d)/(radius*2));
+  }
+ }
+ float sum=0,weight=0;
+ UNITY_UNROLL for(k=0;k<8;k++){float w=on[k*6]*(on[k*6+1]+on[k*6+2]+on[k*6+3])*.3333333;sum+=z[k*6]*w;weight+=w;}
+ float inner=sum/max(weight,1e-3);
+ float sw=0,sx=0,sy=0,sz=0,sxx=0,sxy=0,syy=0,sxz=0,syz=0;
+ UNITY_UNROLL for(k=0;k<8;k++){
+  float2 fixed8=float2(cos(k*.7853982),sin(k*.7853982)),dir=float2(fixed8.x*turn.x-fixed8.y*turn.y,fixed8.x*turn.y+fixed8.y*turn.x);
+  UNITY_UNROLL for(j=0;j<3;j++){
+   float2 o=dir*ring[j];float d=z[k*6+j]-inner;
+   float w=on[k*6+j]*(on[k*6+j+1]+on[k*6+j+2]+on[k*6+j+3])*.3333333*saturate(2-abs(d)/(radius*ring[j]*1.2));
+   sw+=w;sx+=w*o.x;sy+=w*o.y;sz+=w*d;sxx+=w*o.x*o.x;sxy+=w*o.x*o.y;syy+=w*o.y*o.y;sxz+=w*o.x*d;syz+=w*o.y*d;
+  }
+ }
+ float inv=1/max(sw,1e-3);
+ float cxx=sxx-sx*sx*inv,cxy=sxy-sx*sy*inv,cyy=syy-sy*sy*inv,cxz=sxz-sx*sz*inv,cyz=syz-sy*sz*inv;
+ float det=cxx*cyy-cxy*cxy;
+ // Depth per unit of offset to the right and upwards on the screen, and the plane's depth at the point itself.
+ float2 slope=float2(cxz*cyy-cyz*cxy,cyz*cxx-cxz*cxy)/max(det,1e-4);
+ float here=inner+(sz-dot(slope,float2(sx,sy)))*inv;
+ float wider=lerp(1+here/max(eyeDepth,.01),1,unity_OrthoParams.w);
+ float3 n=cross(tx*(scale.x*wider)+ray*slope.x,ty*(scale.y*wider)+ray*slope.y);float l=dot(n,n);
+ n=l>1e-20?n*rsqrt(l):facing;
+ // 64 = the determinant with every read counting; with half of the directions left it is about .05 of that.
+ return float4(dot(n,facing)<0?-n:n,smoothstep(.01,.14,det/64.)*step(1e-20,l));
+}
+// Main-light shadow of the surroundings: the shadow mask on two rings around the point (world radius), without the
+// middle, so a small thing at the point itself (the nipple) does not count. x: shadow mask, y: trust.
+float2 ginRingShadow(float2 uv,float eyeDepth,float radius){
+ float2 scale=abs(float2(UNITY_MATRIX_P[0][0],UNITY_MATRIX_P[1][1]))*.5*radius/lerp(max(eyeDepth,.01),1,unity_OrthoParams.w);
+ float sum=0,weight=0;
+ UNITY_UNROLL for(int k=0;k<12;k++){
+  float a=k*.5235988+.26;float2 offset=float2(cos(a),sin(a))*scale*((k&1)?1:.8);
+  float4 tap=float4(uv+offset,0,0);
+  float w=saturate(2-abs(depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,tap))-eyeDepth)/(radius*1.5));
+  sum+=tex2Dlod(_ShadowMapTexture,tap).r*w;weight+=w;
+ }
+ return float2(sum/max(weight,1e-3),saturate((weight-1)*.34));
+}
+#endif
+#endif

@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.3.0
+
+Includes the changes of the unpublished 2.1.0 and 2.2.0 builds. 15 profiles.
+
+### Added
+
+- **Tess profiles**: `GIN/Toon Shader_Skin Tess`, `GIN/Toon Shader_Clothes Tess`, `GIN/Toon Shader_Item Tess`. Each is its base profile plus tessellation: divisions that follow the size on screen (`TessEdgeLength`, `TessMin`, `TessMax`), rounding with a mask (`TessSmooth`, `TessSmoothMap`) and height-map displacement (`DisplaceMap`, `DisplaceStrength`, `DisplaceMiddle`, `DisplaceNormal`). Direct3D 11. Skin Tess is a new implementation of the profile removed in 2.0.0.
+- **AO Shade** on skin (`AOShade`, `AOShadeDistance`, `AOShadeBlur`, `AOShadeColor`): a shade where the skin is closed in, measured in the camera's depth picture. Hair, opaque clothes and accessories shade the skin. No map needed. Off by default.
+- **User Alpha Mask** on skin and item (`UserAlphaMask`, `UserAlphaMaskCutoff`, `UserAlphaMaskInvert`): a picture of your own hides parts of the mesh, in every pass.
+- **MatCap layer** on Skin, Clothes, Hair, Item, Metal, `GIN/Toon Shader` and alpha (`MatCap1*`, `MatCapMask`, `MatCapPerspective`, `MatCapWorldUp`): nine built-in pictures or a texture of your own, four blend modes, area by colour mask.
+- **Thickness and volume** on the same profiles: `Inflate` + `InflateMask` (thickness offset in millimetres), `RoundShade`, `ContactShadow`, `LightFlatten`; `BackFaceShade` and `Fuzz` on cloth; `FleshGlow` on skin.
+- **Skin**: a bundled default for `NormalMapDetail` with `DetailNormalTiling`; nipple options (`NipNormalFade`, `NipAlphaLow` / `High`, `NipFadeRadius` / `Width`, `NipSelfShadow`, `NipNormalMap`); veins, capillaries and breast blue from a bundled vein map (`Vein*`, `BreastBlue*`, `VeinMask`).
+
+All new strengths default to off, except the Skin defaults below.
+
+### Changed
+
+- **Default values of the Skin profile** (25 values): rounder and pinker shading at the edges, fine skin texture, a little gloss. A card saved earlier changes wherever it stored no value of its own.
+- A third AssetBundle holds the two bundled textures.
+
+### Known limits
+
+- Tess profiles need Direct3D 11 and have no fallback. Most other additions are compiled for Direct3D 11 only.
+- Skin Tess rounding can show through skin-tight clothes; a negative `Inflate` on the body (about −1.5) fixed it in the test.
+- Displacement can open gaps at hard edges and UV seams.
+- AO Shade ends at polygon edges on coarse parts such as the sides of the fingers.
+- Not yet tested: KKS, Direct3D 9 at run time, the main game and Maker, editing values in the MaterialEditor window followed by card save and reload, a Studio item on the Item profiles, motion, frame rate.
+
 ## 2.0.0
 
 First release on GitHub. Includes the changes of the unpublished 1.13.0–1.15.0 builds.

@@ -1,6 +1,7 @@
 // Upgrade NOTE: replaced 'mul(UNITY_MATRIX_MVP,*)' with 'UnityObjectToClipPos(*)'
 
 // GIN original ShaderLab/HLSL implementation. No purchased graph or texture.
+#define GIN_LIT_PASS 1
 #include "GINToonCoverage.cginc"
 #include "Lighting.cginc"
 #include "AutoLight.cginc"
@@ -11,7 +12,14 @@
 #endif
 sampler2D _EmissionMap,_BumpMap,_ReflectionTex,_SoilTex,_RockTex,_ColorMask;
 float4 _Color2,_Color3;float _UseColorMask;
-sampler2D _AOMap,_UnshadedMap,_PackedMap,_FaceSDF,_MatCapTex;
+// r28: the MatCap picture owns a separate sampler state, shared by the r28 MatCap layer (GINStyle).
+// The iris profile reads it with tex2Dlod (GINEye) and keeps the plain declaration.
+sampler2D _AOMap,_UnshadedMap,_PackedMap,_FaceSDF;
+#ifdef GIN_HITOMI
+sampler2D _MatCapTex;
+#else
+UNITY_DECLARE_TEX2D(_MatCapTex);
+#endif
 UNITY_DECLARE_DEPTH_TEXTURE(_CameraDepthTexture);
 float4 _ShadowColor,_EmissionColor,_RimColor,_SSSColor,_BandColor,_CustomLightColor;
 // Opt in per material. Zero retains the prior lighting/alpha/emission paths.
@@ -61,7 +69,7 @@ float3 ginCinematicDirect(float3 albedo,float3 n,float3 l,float3 v,float rough,f
  return (diffuse+brdf*nl*gain*_SpecularColor.rgb)*color*saturate(visibility);
 }
 
-v2f vert(appdata v){v2f o;UNITY_INITIALIZE_OUTPUT(v2f,o);float4 p=mul(unity_ObjectToWorld,v.vertex);o.world=p.xyz;
+v2f vert(appdata v){v2f o;UNITY_INITIALIZE_OUTPUT(v2f,o);v.vertex.xyz+=ginInflate(v.uv,v.normal);float4 p=mul(unity_ObjectToWorld,v.vertex);o.world=p.xyz;
  if(_Sky>.5){p.xyz+=_WorldSpaceCameraPos;o.pos=mul(UNITY_MATRIX_VP,p);
 #if defined(UNITY_REVERSED_Z)
  o.pos.z=o.pos.w*.000001;
@@ -127,6 +135,17 @@ float3 decodeNormal(float4 p){
  else {nm=UnpackNormal(p);nm.xy*=_NormalStrength;nm.z=sqrt(saturate(1-dot(nm.xy,nm.xy)));}
  nm.y*=lerp(1,-1,_NormalFlipY);return safeNormal(nm);
 }
+// r28 style layer. Direct3D 9 has neither the samplers nor the constant registers for it.
+#if defined(SHADER_API_D3D11) && !defined(GIN_HITOMI) && !defined(GIN_WATER)
+#define GIN_STYLE 1
+#include "GINStyle.cginc"
+#ifdef GIN_SKIN
+#include "GINSkinVeins.cginc"
+#ifndef GIN_FORWARD_ADD
+#include "GINSkinAO.cginc"
+#endif
+#endif
+#endif
 #if defined(SHADOWS_SCREEN) && !defined(UNITY_NO_SCREENSPACE_SHADOWS) && defined(DIRECTIONAL) && !defined(GIN_FORWARD_ADD)
 // Soft main-light shadow. Unity 5.6 hands forward shaders one screen-space shadow mask whose
 // edges follow the shadow-map texel grid; that grid slides under a moving character, so any
@@ -191,21 +210,34 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  float2 screenUV=i.screen.xy/max(i.screen.w,.00001);
  float2 uvStep=float2(ddx(screenUV.x),ddy(screenUV.y));
  uvStep=float2(abs(uvStep.x)<1e-7?1e-7:uvStep.x,abs(uvStep.y)<1e-7?1e-7:uvStep.y);
- float2 depthPerUV=clamp(float2(ddx(viewDepth),ddy(viewDepth)),-.05,.05)/uvStep;
- float nipGloss=0,overlayMask=0,glossKeep=1;float3 overlayFlat=0;
+ float2 depthStep=float2(ddx(viewDepth),ddy(viewDepth));
+ float2 depthPerUV=clamp(depthStep,-.05,.05)/uvStep;
+ float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
 #ifdef GIN_SKIN
- float2 uv=TRANSFORM_TEX(i.uv,_MainTex);ginSkinClip(i.uv);
+ float2 uv=TRANSFORM_TEX(i.uv,_MainTex);ginSkinClip(i.uv);ginUserMask(i.uv);
 #elif defined(GIN_HITOMI)
  // r25: the iris picture is read where depth and pupil size put it.
  GinEye eye=ginEyeSetup(i.uv,ddx(i.world),ddy(i.world),ddx(i.uv),ddy(i.uv),safeNormal(lerp(_WorldSpaceCameraPos-i.world,UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w)));
  float2 uv=eye.uv;
 #else
  float2 uv=ginUV(i.uv);
+#ifdef GIN_USER_MASK
+ // r30: the mask follows the tiling of the base texture, but not UV scroll or rotation.
+ ginUserMask(i.uv);
+#endif
 #endif
  float4 t=tex2D(_MainTex,uv);
 #ifdef GIN_SKIN
  t.rgb=ginPaintDensity(t.rgb,uv);
- t.rgb=ginSkinColor(lerp(_Color.rgb,t.rgb,t.a),i.auxiliary.xy,i.auxiliary.zw,i.auxiliary2,i.color,nipGloss);
+ float3 skinBase=lerp(_Color.rgb,t.rgb,t.a);
+#ifdef GIN_STYLE
+ // r29: veins, capillaries and the blue of the breast tint the bare skin, under the nipple layer, the paint
+ // layers and the overlays.
+ GinVein vein=ginVeins(i.uv,ddx(i.uv),ddy(i.uv),i.auxiliary.xy,i.color.r*step(.5,_UseNativeSkin));
+ skinBase*=vein.tint;veinRelief=vein.relief;
+#endif
+ t.rgb=ginSkinColor(skinBase,i.auxiliary.xy,i.auxiliary.zw,i.auxiliary2,i.color,nipGloss,nipCover,nipCoord);
+ float2 nipDx=ddx(nipCoord),nipDy=ddy(nipCoord);
  // Paint baked into the skin texture is far darker than skin: gloss added on top would turn ink grey.
  glossKeep=1-saturate(_PaintKeepColor)*smoothstep(.72,.38,ginLuma(ginToDisplay(t.rgb)));
  t.rgb=ginSkinOverlays(t.rgb,i.uv,overlayFlat,overlayMask);glossKeep*=1-overlayMask;
@@ -262,12 +294,29 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   float stretch=sqrt(max(lengthU,lengthV)/max(min(lengthU,lengthV),1e-24));
   float keep=1-saturate((stretch-1.6)/1.6)*saturate(_NormalStretchFade);
   float3 nm=UnpackNormal(tex2D(_NormalMap,i.uv*_NormalMap_ST.xy+_NormalMap_ST.zw));
-  float3 fine=UnpackNormal(tex2D(_NormalMapDetail,i.uv*_NormalMapDetail_ST.xy+_NormalMapDetail_ST.zw));
+  float2 fineScale=_NormalMapDetail_ST.xy,shadeTilt=float2(0,0);
+#ifdef GIN_STYLE
+  // r29: a small tile texture left at Scale 1 (the bundled skin detail) repeats Detail Normal Tiling times.
+  // A texture with a Scale of its own, or a large one (a detail map painted for the whole body), is left alone.
+  if(abs(fineScale.x-1)+abs(fineScale.y-1)<.0001&&_NormalMapDetail_TexelSize.z<513)fineScale=max(_DetailNormalTiling,.01);
+#endif
+  float3 fine=UnpackNormal(tex2D(_NormalMapDetail,i.uv*fineScale+_NormalMapDetail_ST.zw));
   float2 full=(nm.xy*_NormalStrength+fine.xy*_DetailNormalMapScale)*keep;
-  nSpec=safeNormal(tangent*full.x+bitangent*full.y+n*sqrt(saturate(1-dot(full,full))));
+#ifdef GIN_STYLE
+  // r29: the nipple area can drop the body's normal maps and take a normal map of its own; veins can stand out.
+  full*=1-saturate(_NipNormalFade)*nipCover;
+  float2 nipTilt=float2(0,0);
+  if(nipCover*_NipNormalStrength>.0001)nipTilt=ginNipNormal(nipCoord,nipDx,nipDy);
+  nipTilt=(abs(nipTilt.x)+abs(nipTilt.y)<.012?float2(0,0):nipTilt)*(_NipNormalStrength*nipCover);
+  shadeTilt=veinRelief+nipTilt*saturate(_NipNormalShading);
+  float2 fullSpec=full+veinRelief+nipTilt;
+#else
+  float2 fullSpec=full;
+#endif
+  nSpec=safeNormal(tangent*fullSpec.x+bitangent*fullSpec.y+n*sqrt(saturate(1-dot(fullSpec,fullSpec))));
   // Diffuse light scatters under the skin and cannot resolve pore-scale relief: the shading
   // normal takes only part of the map, the highlight takes all of it.
-  nm.xy=full*saturate(_DiffuseNormal);nm.z=sqrt(saturate(1-dot(nm.xy,nm.xy)));
+  nm.xy=full*saturate(_DiffuseNormal)+shadeTilt;nm.z=sqrt(saturate(1-dot(nm.xy,nm.xy)));
 #else
   float2 normalUV=uv;if(_CinematicLighting>.0001)normalUV*=max(.001,_CinematicNormalTiling);
   float3 nm=decodeNormal(tex2D(_BumpMap,normalUV));
@@ -282,6 +331,13 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   nSpec=n;
 #endif
  }
+#if defined(GIN_TESS) && defined(GIN_STYLE)
+ // r30 Tess profiles: the displacement map's relief turns the normal of both the shading and the highlight.
+ if(_DisplaceStrength!=0&&_DisplaceNormal>.0001){
+  float2 tilt=ginDisplaceTilt(i.uv,dx,dy,ux,uy);float3 lean=tangent*tilt.x+bitangent*tilt.y;
+  n=safeNormal(n-lean);nSpec=safeNormal(nSpec-lean);
+ }
+#endif
 #ifdef GIN_SKIN
  // r23: pore relief, sweat film and beads; used by the highlight only.
  GinSkin skin=ginSkinSurface(i.uv,dx,dy,ux,uy,nSpec);
@@ -289,6 +345,12 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  float yaw=radians(_LightYaw),pitch=radians(_LightPitch);
  float3 customLight=float3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
  float3 light=safeNormal(lerp(UnityWorldSpaceLightDir(i.world),customLight,_UseCustomLight));
+#ifdef GIN_STYLE
+ // Light Height Flatten: the light is laid towards the horizon, which keeps shadows under the nose, lips
+ // and chin small whatever the height of the scene light. Cast shadows still follow the real light.
+ float3 level=float3(light.x,light.y*(1-saturate(_LightFlatten)),light.z);
+ if(dot(level,level)>1e-4)light=normalize(level);
+#endif
  float3 view=safeNormal(lerp(_WorldSpaceCameraPos-i.world,UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w));
  UNITY_LIGHT_ATTENUATION(atten,i,i.world);
 #if defined(GIN_FORWARD_ADD) && defined(DIRECTIONAL)
@@ -300,6 +362,27 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #elif defined(SHADOWS_SCREEN) && !defined(UNITY_NO_SCREENSPACE_SHADOWS) && defined(DIRECTIONAL) && !defined(GIN_FORWARD_ADD)
  // World-radius, depth-aware average of the shadow mask (ShadowBlur is in centimetres).
  float stable=ginSoftMainShadow(screenUV,viewDepth,depthPerUV,max(_ShadowBlur,0)*.01);
+#ifdef GIN_STYLE
+ if(_ContactShadow>.0001)contact=ginContactShadow(screenUV,viewDepth,depthPerUV,mul((float3x3)UNITY_MATRIX_V,light).xy)*saturate(_ReceiveShadows)*(1-step(.5,_UseCustomLight));
+#ifdef GIN_SKIN
+ // r29 Nip Self Shadow: below 1 the nipple is lit as the breast around it is. Its shading normal turns to the
+ // normal of the surface 1 to 1.7 cm around it (a plane fitted to the depth buffer, at size 1), and its cast shadow is
+ // taken from a ring around it, so the nipple neither shades one side of itself nor drops a shadow on the
+ // areola, while the shadow of an arm or of hair still crosses it.
+ // The area is the nipple itself, by its place on the nipple-layer UV (0.6 cm around the middle, fading out to
+ // 1 cm at size 1 on the standard breast), not the coverage of the layer picture: an areola picture can reach over half the breast.
+ float nipRelease=smoothstep(.75,.98,i.color.r)*step(.5,_UseNativeSkin)*(1-smoothstep(.045*_NipSelfShadowSize,.075*_NipSelfShadowSize,length(i.auxiliary.xy-.5)))*(1-saturate(_NipSelfShadow));
+ if(nipRelease>.0001){
+  float3 ray=lerp((i.world-_WorldSpaceCameraPos)/max(viewDepth,.01),-UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w);
+  float reach=.017*sqrt(_NipSelfShadowSize);
+  float4 wide=ginWideNormal(screenUV,i.world,viewDepth,ray,(dx-ray*depthStep.x)/uvStep.x,(dy-ray*depthStep.y)/uvStep.y,reach,view);
+  n=safeNormal(lerp(n,wide.xyz,nipRelease*wide.w));
+  float2 around=ginRingShadow(screenUV,viewDepth,reach*.75);
+  stable=lerp(stable,max(stable,around.x),nipRelease*around.y);
+  contact*=1-nipRelease;
+ }
+#endif
+#endif
  if(_ReceiveShadows>.0001&&_UseCustomLight<.5&&_Unlit<.9999){
   float zDist=dot(_WorldSpaceCameraPos-i.world,UNITY_MATRIX_V[2].xyz);
   float fade=UnityComputeShadowFade(UnityComputeShadowFadeDistance(i.world,zDist));
@@ -355,6 +438,10 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  nativeTint=lerp(nativeTint,float3(1,1,1),step(.5,_UseNativeSkin));
 #endif
  float3 base=t.rgb*_BaseTint.rgb*nativeTint*lerp(1,1-_WetDarkening,_Wetness);
+#ifdef GIN_STYLE
+ // Inner Side: the back of a cloth (inside of a hem, sleeve or hood) takes its own tone, so the cloth reads as a sheet with two sides.
+ if(facing<0)base*=lerp(float3(1,1,1),_BackFaceColor.rgb,saturate(_BackFaceShade));
+#endif
 #ifdef GIN_SKIN
  if(skin.depth>.0001)base=pow(max(base,1e-6),1+skin.depth);base*=skin.albedo;
 #endif
@@ -413,6 +500,24 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   float3 tone=lerp(legacyTone,float3(1,1,1),unshaded);
   result=base*tone*lighting*_Brightness;
  }
+#ifdef GIN_STYLE
+ float capVariance=dot(ddx(n),ddx(n))+dot(ddy(n),ddy(n));
+ // Round Shade: the colour deepens as the surface turns away from the viewer, independent of the light, so
+ // limbs, the bust and loose cloth read as round, thick volumes even inside a flat lit or flat shadow area.
+ if(_RoundShade>.0001)result*=lerp(float3(1,1,1),_RoundShadeColor.rgb,pow(1-saturate(abs(dot(n,view))),max(_RoundShadePower,.1))*saturate(_RoundShade)*(1-saturate(unshaded)));
+ // Contact Shadow: its own colour, a little lighter inside shade (skin shade is pale, so it must stay visible there).
+ if(contact>.0001)result*=lerp(float3(1,1,1),_ContactShadowColor.rgb,contact*lerp(.6,1,band));
+#if defined(GIN_SKIN) && !defined(GIN_FORWARD_ADD)
+ // r30 AO Shade: its own colour, a little lighter inside shade, like the contact shadow.
+ if(_AOShade>.0001){
+  float3 seen=mul((float3x3)UNITY_MATRIX_V,facing<0?-geometric:geometric);
+  float3 face=cross(dx,dy);face=mul((float3x3)UNITY_MATRIX_V,dot(face,view)<0?-face:face);
+  face=dot(face,face)>1e-24?normalize(face):seen;
+  float closed=ginAOShade(screenUV,viewDepth,float3(face.xy,-face.z))*(1-saturate(unshaded));
+  result*=lerp(float3(1,1,1),_AOShadeColor.rgb,closed*saturate(_AOShade)*lerp(.7,1,band));
+ }
+#endif
+#endif
 #ifdef GIN_HITOMI
  result+=ginEyeLight(eye,base,light,view,lighting,band)+eyeHighlights.rgb*max(_EyeHighlightGlow,0);
 #else
@@ -431,7 +536,11 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   float3 vn=mul((float3x3)UNITY_MATRIX_V,n);float a=radians(_MatCapRotation);
   float2 m=float2(vn.x*cos(a)-vn.y*sin(a),vn.x*sin(a)+vn.y*cos(a))*.49+.5;
   float3 cap=studioMatCap(m,rough);
+#if defined(SHADER_API_D3D11)
+  if(_UseMatCapTexture>.5)cap=_MatCapTex.SampleBias(sampler_MatCapTex,m,rough*5).rgb;
+#else
   if(_UseMatCapTexture>.5)cap=tex2Dbias(_MatCapTex,float4(m,0,rough*5)).rgb;
+#endif
   float3 metalTone=lerp(_MetalShadowColor.rgb,float3(1,1,1),lerp(band,h,_MetalDetailedShadow));
   result=lerp(result,base*(.20+cap*_MatCapColor.rgb*1.8)*metalTone*lighting,saturate(metal*_MatCapStrength));
  }
@@ -479,6 +588,37 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   result+=_RimColor.rgb*rim*_DepthRimStrength*saturate(dot(n,light)*.5+.5);
  }
  }
+#ifdef GIN_STYLE
+ // r28: MatCap layer (r30: the second layer was removed). The picture is looked up by the normal as the camera sees it; with perspective correction
+ // the camera axis is replaced by the line of sight, so the picture does not slide towards the screen edges.
+ if(_MatCap1Strength>.0001){
+  float3 capFwd=safeNormal(lerp(UNITY_MATRIX_V[2].xyz,view,saturate(_MatCapPerspective)));
+  float3 capRight=cross(lerp(UNITY_MATRIX_V[1].xyz,float3(0,1,0),saturate(_MatCapWorldUp)),capFwd);
+  capRight=dot(capRight,capRight)>1e-4?normalize(capRight):UNITY_MATRIX_V[0].xyz;
+  float3 capUp=cross(capFwd,capRight),nFlat=facing<0?-geometric:geometric;
+  float4 capMask=_MatCapMask.SampleGrad(GIN_CAP_SAMPLER,uv,ux,uy);
+  if(_MatCap1Strength>.0001){
+   float2 p=ginCapPoint(capRight,capUp,safeNormal(lerp(nFlat,n,saturate(_MatCap1Normal))),_MatCap1Rotation,_MatCap1Zoom);float3 c;
+   if(_MatCap1Preset>.5)c=ginCapPreset(_MatCap1Preset,p,_MatCap1Blur);
+   else c=_MatCap1Tex.SampleLevel(GIN_CAP_SAMPLER,clamp(p*.49+.5,.004,.996),ginCapLod(_MatCap1Blur,capVariance,_MatCap1Zoom,_MatCap1Tex_TexelSize.z)).rgb;
+   c*=_MatCap1Color.rgb*lerp(float3(1,1,1),base,saturate(_MatCap1Albedo));
+   result=ginCapBlend(result,c,lighting,_MatCap1Blend,_MatCap1Strength*capMask.r*GIN_CAP_AREA(_MatCap1Area)*lerp(1,band,saturate(_MatCap1Shadow))*glossKeep);
+  }
+ }
+#ifdef GIN_SKIN
+ // Light through flesh: seen against the light, the edge of a limb is the short way through it. Thin flesh lets
+ // a wide band glow, thick flesh only the very edge. The skin colour is pulled towards the glow colour instead of
+ // having light added: lit toon skin is close to white already, and added light would only bleach it.
+ if(_FleshGlow>.0001){
+  float through=saturate(dot(view,-light)*.5+.5);
+  float glow=saturate(pow(rimEdge,lerp(1.2,7,saturate(_FleshThickness)))*(.3+.7*through*through)*_FleshGlow)*glossKeep;
+  result=lerp(result,base*_FleshGlowColor.rgb*1.6*lighting,glow);
+ }
+#else
+ // Fabric fuzz: the fibres of a thick cloth (wool, velvet, towelling) catch light at grazing angles.
+ if(_FuzzStrength>.0001)result+=_FuzzColor.rgb*lerp(base,float3(1,1,1),.35)*pow(rimEdge,max(_FuzzPower,.1))*_FuzzStrength*lerp(.45,1,band)*lighting;
+#endif
+#endif
 #if (defined(GIN_ALPHA) && !defined(GIN_SIMPLE)) || defined(GIN_WATER)
  float3 reflected=tex2D(_ReflectionTex,sphereUV(reflect(-view,n))).rgb;
 #ifdef GIN_WATER
