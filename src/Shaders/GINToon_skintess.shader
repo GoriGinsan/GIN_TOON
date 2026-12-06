@@ -75,7 +75,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _SkinWetGloss("Wet Gloss",Range(0,2))=1
  _SkinSky("Skin Sky Reflection",Range(0,1))=.5
  _SkinWetDepth("Wet Skin Colour Depth",Range(0,1))=.5
- _GINShaderRevision("GIN Shader Revision",Float)=21
+ _GINShaderRevision("GIN Shader Revision",Float)=22
  _Tessellation("Tessellation 0 Off 1 On",Range(0,1))=1
  _TessEdgeLength("Tess Edge Length pixels (smaller is finer)",Range(2,100))=12
  _TessMin("Tess Minimum Divisions",Range(1,20))=1
@@ -99,8 +99,11 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _NipAlphaHigh("Nip Edge Alpha Full",Range(0,1))=1
  _NipFadeRadius("Nip Edge Fade Radius (2 Off)",Range(0,2))=2
  _NipFadeWidth("Nip Edge Fade Width",Range(.01,1))=.3
- _NipSelfShadow("Nip Self Shadow",Range(0,1))=1
+ _NipSelfShadow("Nip Self Shadow (above 1 adds the tip shadow)",Range(0,2))=1
  _NipSelfShadowSize("Nip Self Shadow Size",Range(.3,4))=1
+ _NipSelfShadowLength("Nip Self Shadow Length (above 1)",Range(0,3))=1
+ _NipSelfShadowSoftness("Nip Self Shadow Softness (above 1)",Range(0,1))=.4
+ _NipSelfShadowColor("Nip Self Shadow Color (above 1)",Color)=(.9,.74,.76,1)
  _NipNormalMap("Nip Normal Map",2D)="bump"{}
  _NipNormalStrength("Nip Normal Strength",Range(0,3))=1
  _NipNormalShading("Nip Normal Share In Shading",Range(0,1))=1

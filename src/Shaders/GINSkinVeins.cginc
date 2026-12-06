@@ -7,8 +7,8 @@ UNITY_DECLARE_TEX2D_NOSAMPLER(_VeinMap);UNITY_DECLARE_TEX2D_NOSAMPLER(_VeinMask)
 float4 _VeinMap_TexelSize,_VeinColor,_VeinCapillaryColor,_BreastBlueColor,_NipNormalMap_ST;
 float _VeinAmount,_VeinCount,_VeinUneven,_VeinWidth,_VeinSoftness,_VeinBreakup,_VeinRelief,_VeinCapillary,_VeinCapillaryWidth;
 float _VeinBreast,_VeinTorso,_VeinArm,_VeinHand,_VeinLeg,_VeinFoot,_BreastBlue,_BreastBlueSpread,_BreastBlueSize,_BreastBlueHeight;
-float _NipNormalFade,_NipSelfShadow,_NipSelfShadowSize,_NipNormalStrength,_NipNormalShading;
-float4 _NormalMapDetail_TexelSize;float _DetailNormalTiling;
+float _NipNormalFade,_NipSelfShadow,_NipSelfShadowSize,_NipSelfShadowLength,_NipSelfShadowSoftness,_NipNormalStrength,_NipNormalShading;
+float4 _NormalMapDetail_TexelSize,_NipSelfShadowColor;float _DetailNormalTiling;
 // The vein map stores, per channel, the distance to the edge of the nearest vein: e = 4.5 - 6 * value [mm], negative
 // inside a vein. Red: main veins. Green: + branches. Blue: + twigs. Alpha: capillaries. Black = no vein anywhere.
 // The map is an ordinary picture file for MaterialEditor, so its colour channels arrive gamma-decoded; alpha does not.
@@ -107,13 +107,15 @@ float2 ginNipNormal(float2 coord,float2 dx,float2 dy){
 // the fit therefore leans on the side that is still there, and the trust falls as the reads that remain stop
 // spanning a plane.
 // ray: world movement per metre of view depth. tx, ty: world movement per unit of screen UV at this depth.
-float4 ginWideNormal(float2 uv,float3 world,float eyeDepth,float3 ray,float3 tx,float3 ty,float radius,float3 facing){
+// varied: 1 turns the directions from pixel to pixel (a measurement of its own for every pixel), 0 keeps them fixed
+// (one measurement shared by many pixels, which must not differ between them).
+float4 ginWideNormal(float2 uv,float3 world,float eyeDepth,float3 ray,float3 tx,float3 ty,float radius,float3 facing,float varied){
  float2 scale=abs(float2(UNITY_MATRIX_P[0][0],UNITY_MATRIX_P[1][1]))*.5*radius/lerp(max(eyeDepth,.01),1,unity_OrthoParams.w);
  static const float ring[6]={.6,.8,1,1.2,1.4,1.6};
  float z[48],on[48];int k,j;
  // The eight directions are turned, and the radius changed a little, from pixel to pixel: where a read drops out
  // at the silhouette the small step that is left shows as fine grain instead of a line.
- float grain=frac(52.9829189*frac(dot(floor(uv*_ScreenParams.xy),float2(.06711056,.00583715))));
+ float grain=frac(52.9829189*frac(dot(floor(uv*_ScreenParams.xy),float2(.06711056,.00583715))))*varied;
  float2 turn;sincos(grain*.7853982,turn.y,turn.x);
  scale*=.9+.2*frac(grain*7.31);
  UNITY_UNROLL for(k=0;k<8;k++){
@@ -159,6 +161,37 @@ float2 ginRingShadow(float2 uv,float eyeDepth,float radius){
   sum+=tex2Dlod(_ShadowMapTexture,tap).r*w;weight+=w;
  }
  return float2(sum/max(weight,1e-3),saturate((weight-1)*.34));
+}
+// r31 Nip tip shadow: walks through the depth buffer from the point towards the light, in camera space (x right,
+// y up, z forward, metres). The scene's shadow map cannot resolve a tip of half a centimetre; the depth buffer holds
+// its real shape, whatever the body sliders, the pose or the mesh are. Returns 0 (free) to 1 (the tip stands
+// between the point and the light).
+// toLight: unit vector. reach: length of a walk. tall: the tallest tip (deeper under a surface than that is something
+// else, not the tip). slack: depth that still counts as the point's own surface.
+// soft: depth over which a walk's shadow fades in (the edge of the shadow is where the walk only grazes the tip).
+// middle, around: only what stands within this distance of the middle of the nipple counts. A walk that runs low
+// over the breast would otherwise also meet the breast's own curve and polygons, the other breast or a hand.
+// axis, spread: four walks, fanned out around the axis by up to +-spread (radians), are averaged: the light has a
+// width, so the sides of the shadow are soft and widen with the distance from the tip, as a real shadow's do.
+// Something else in front of the skin at the point itself (a clear cloth that writes depth) gives no shadow.
+float ginNipTipShadow(float2 uv,float eyeDepth,float3 toLight,float reach,float tall,float slack,float soft,float3 middle,float around,float3 axis,float spread){
+ float2 lens=abs(float2(UNITY_MATRIX_P[0][0],UNITY_MATRIX_P[1][1]));
+ float own=depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,float4(uv,0,0)));
+ float3 here=float3((uv*2-1)/lens*lerp(eyeDepth,1,unity_OrthoParams.w),eyeDepth);
+ float thick=tall*1.3+.003,shade=0;
+ float3 side=cross(axis,toLight),up=axis*dot(axis,toLight);
+ UNITY_UNROLL for(int j=0;j<4;j++){
+  float turn=spread*(j*.6666667-1),deepest=0;float2 sc;sincos(turn,sc.x,sc.y);
+  float3 way=(toLight-up)*sc.y+side*sc.x+up;
+  UNITY_UNROLL for(int k=1;k<=16;k++){
+   float t=k*.0625;float3 q=here+way*(reach*t*(.35+.65*t));
+   float2 at=q.xy*lens/lerp(max(q.z,.01),1,unity_OrthoParams.w)*.5+.5;
+   float gap=q.z-depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,float4(at,0,0)));
+   deepest=max(deepest,gap*(1-smoothstep(thick*.6,thick,gap))*(1-smoothstep(around,around*1.5,distance(q,middle))));
+  }
+  shade+=smoothstep(slack,slack+soft,deepest);
+ }
+ return shade*.25*(1-smoothstep(.003,.006,abs(own-eyeDepth)));
 }
 #endif
 #endif

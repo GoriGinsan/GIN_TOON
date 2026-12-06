@@ -21,14 +21,14 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
 <manifest schema-ver="1">
   <guid>local.kkworkshop.0a52b20541f5.gin-toon-shaders</guid>
   <name>GIN Toon Shaders</name>
-  <version>2.3.0</version>
+  <version>2.3.1</version>
   <author>GIN</author>
   <description>GIN toon shader profiles. Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters (Day / MOD_A / Night / between Day and MOD_A). A MatCap layer with built-in pictures, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. Skin adds scatter, sheen, fine skin texture, sweat, light through flesh, veins and capillaries, a faint blue of the breast, options for the nipple area and a depth-based AO shade; skin and item take a user alpha mask; clothes add inner-side colour and fabric fuzz; the iris profile adds depth, eyelid shadow and light effects; alpha adds sheer fabric. Skin Tess, Clothes Tess and Item Tess add screen-adaptive tessellation with smoothing and displacement (Direct3D 11). Map and item profiles keep legacy lighting. No AI training and no AI-assisted extraction or reuse: see NOTICE.txt.</description>
   <license>All rights reserved. No AI training, no AI-assisted decompiling / extraction / reuse, no redistribution without the author's permission. See NOTICE.txt.</license>
   <game>Koikatsu</game>
   <game>Koikatsu Sunshine</game>
   <MaterialEditor>
-    <Shader Name="GIN/Toon Shader_Add" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_add" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Add" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_add" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -179,7 +179,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_alpha" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_alpha" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_alpha" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_alpha" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -368,7 +368,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_base" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_base" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -550,7 +550,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Clothes" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_clothes" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Clothes" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_clothes" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -732,7 +732,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Hair" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_hair" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Hair" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_hair" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -910,7 +910,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_HairAdd" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_hairadd" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_HairAdd" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_hairadd" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -1060,7 +1060,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Hitomi" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_hitomi" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Hitomi" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_hitomi" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -1228,7 +1228,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="EyeMatCap" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="EyeLidShadowColor" Type="Color" DefaultValue="0.42,0.38,0.6,1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Item" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_item" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Item" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_item" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -1413,7 +1413,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Metal" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_metal" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Metal" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_metal" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -1595,7 +1595,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Skin" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_skin" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Skin" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_skin" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -1668,12 +1668,15 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="NipAlphaHigh" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="NipFadeRadius" Type="Float" Range="0,2" DefaultValue="2" />
       <Property Name="NipFadeWidth" Type="Float" Range=".01,1" DefaultValue="0.3" />
-      <Property Name="NipSelfShadow" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="NipSelfShadow" Type="Float" Range="0,2" DefaultValue="1" />
       <Property Name="NipSelfShadowSize" Type="Float" Range=".3,4" DefaultValue="1" />
+      <Property Name="NipSelfShadowLength" Type="Float" Range="0,3" DefaultValue="1" />
+      <Property Name="NipSelfShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="NipSelfShadowColor" Type="Color" DefaultValue=".9,.74,.76,1" />
       <Property Name="NipNormalMap" Type="Texture" />
       <Property Name="NipNormalStrength" Type="Float" Range="0,3" DefaultValue="1" />
       <Property Name="NipNormalShading" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r30.unity3d" />
+      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r31.unity3d" />
       <Property Name="VeinMask" Type="Texture" />
       <Property Name="VeinAmount" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="VeinCount" Type="Float" Range="0,1" DefaultValue="0.6" />
@@ -1835,7 +1838,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ClothingMaskCutoff" Type="Float" Range="0,1" DefaultValue="0.5" />
-      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r30.unity3d" />
+      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r31.unity3d" />
       <Property Name="DetailNormalMapScale" Type="Float" Range="0,2" />
       <Property Name="DetailMask" Type="Texture" />
       <Property Name="DiffuseNormal" Type="Float" Range="0,1" DefaultValue="0" />
@@ -1867,7 +1870,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="SkinSky" Type="Float" Range="0,1" DefaultValue="0.5" />
       <Property Name="SkinWetDepth" Type="Float" Range="0,1" DefaultValue="0.5" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_water" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_water" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_water" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_water" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -2026,7 +2029,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Wet" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_wet" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Wet" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_wet" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
       <Property Name="Wetness" Type="Float" Range="0,1" />
@@ -2051,7 +2054,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="CinematicEnvironment" Type="Float" Range="0,1" />
       <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Skin Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_skintess" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Skin Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_skintess" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -2134,12 +2137,15 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="NipAlphaHigh" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="NipFadeRadius" Type="Float" Range="0,2" DefaultValue="2" />
       <Property Name="NipFadeWidth" Type="Float" Range=".01,1" DefaultValue="0.3" />
-      <Property Name="NipSelfShadow" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="NipSelfShadow" Type="Float" Range="0,2" DefaultValue="1" />
       <Property Name="NipSelfShadowSize" Type="Float" Range=".3,4" DefaultValue="1" />
+      <Property Name="NipSelfShadowLength" Type="Float" Range="0,3" DefaultValue="1" />
+      <Property Name="NipSelfShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.4" />
+      <Property Name="NipSelfShadowColor" Type="Color" DefaultValue=".9,.74,.76,1" />
       <Property Name="NipNormalMap" Type="Texture" />
       <Property Name="NipNormalStrength" Type="Float" Range="0,3" DefaultValue="1" />
       <Property Name="NipNormalShading" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r30.unity3d" />
+      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r31.unity3d" />
       <Property Name="VeinMask" Type="Texture" />
       <Property Name="VeinAmount" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="VeinCount" Type="Float" Range="0,1" DefaultValue="0.6" />
@@ -2301,7 +2307,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ClothingMaskCutoff" Type="Float" Range="0,1" DefaultValue="0.5" />
-      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r30.unity3d" />
+      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r31.unity3d" />
       <Property Name="DetailNormalMapScale" Type="Float" Range="0,2" />
       <Property Name="DetailMask" Type="Texture" />
       <Property Name="DiffuseNormal" Type="Float" Range="0,1" DefaultValue="0" />
@@ -2333,7 +2339,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="SkinSky" Type="Float" Range="0,1" DefaultValue="0.5" />
       <Property Name="SkinWetDepth" Type="Float" Range="0,1" DefaultValue="0.5" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Clothes Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_clothestess" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Clothes Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_clothestess" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -2525,7 +2531,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Item Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r30.unity3d" Asset="gin_shader_itemtess" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Item Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r31.unity3d" Asset="gin_shader_itemtess" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />

@@ -49,7 +49,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _Color2("Native Color 2",Color)=(1,1,1,1)
  _Color3("Native Color 3",Color)=(1,1,1,1)
  _UseColorMask("Use Color Mask",Range(0,1))=1
- _GINShaderRevision("GIN Shader Revision",Float)=21
+ _GINShaderRevision("GIN Shader Revision",Float)=22
  _UserAlphaMask("User Alpha Mask (black is hidden)",2D)="white"{}
  _UserAlphaMaskCutoff("User Alpha Mask Cutoff",Range(0,1))=.5
  _UserAlphaMaskInvert("User Alpha Mask Invert",Range(0,1))=0

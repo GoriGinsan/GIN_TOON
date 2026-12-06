@@ -212,7 +212,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  uvStep=float2(abs(uvStep.x)<1e-7?1e-7:uvStep.x,abs(uvStep.y)<1e-7?1e-7:uvStep.y);
  float2 depthStep=float2(ddx(viewDepth),ddy(viewDepth));
  float2 depthPerUV=clamp(depthStep,-.05,.05)/uvStep;
- float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
+ float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0,nipTip=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
 #ifdef GIN_SKIN
  float2 uv=TRANSFORM_TEX(i.uv,_MainTex);ginSkinClip(i.uv);ginUserMask(i.uv);
 #elif defined(GIN_HITOMI)
@@ -344,7 +344,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #endif
  float yaw=radians(_LightYaw),pitch=radians(_LightPitch);
  float3 customLight=float3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
- float3 light=safeNormal(lerp(UnityWorldSpaceLightDir(i.world),customLight,_UseCustomLight));
+ float3 light=safeNormal(lerp(UnityWorldSpaceLightDir(i.world),customLight,_UseCustomLight)),sun=light;
 #ifdef GIN_STYLE
  // Light Height Flatten: the light is laid towards the horizon, which keeps shadows under the nose, lips
  // and chin small whatever the height of the scene light. Cast shadows still follow the real light.
@@ -375,11 +375,68 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  if(nipRelease>.0001){
   float3 ray=lerp((i.world-_WorldSpaceCameraPos)/max(viewDepth,.01),-UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w);
   float reach=.017*sqrt(_NipSelfShadowSize);
-  float4 wide=ginWideNormal(screenUV,i.world,viewDepth,ray,(dx-ray*depthStep.x)/uvStep.x,(dy-ray*depthStep.y)/uvStep.y,reach,view);
+  float4 wide=ginWideNormal(screenUV,i.world,viewDepth,ray,(dx-ray*depthStep.x)/uvStep.x,(dy-ray*depthStep.y)/uvStep.y,reach,view,1);
   n=safeNormal(lerp(n,wide.xyz,nipRelease*wide.w));
   float2 around=ginRingShadow(screenUV,viewDepth,reach*.75);
   stable=lerp(stable,max(stable,around.x),nipRelease*around.y);
   contact*=1-nipRelease;
+ }
+ // r31 Nip Self Shadow above 1: the shadow that the tip of the nipple drops on the areola is drawn, so the tip reads
+ // as standing out, also from the front. The tip's real shape is read from the depth buffer (ginNipTipShadow).
+ // The walk goes towards a light that is laid down on the breast: the side the shadow falls to follows the scene
+ // light, its length does not. At Length 1 it is the shadow of a light 60 degrees off the direction the breast
+ // faces, 1.7 times as long as the tip is tall; Length multiplies that. (The game's nipple is a blunt bump with
+ // sloping sides: under a steeper light its shadow does not reach past its own foot, and under the real light the
+ // length would jump between nothing and a long bar as the light moves. A light from straight ahead has no side
+ // to fall to; the shadow then falls downwards, as from a light above.)
+ // "The direction the breast faces":
+ // - on the tip and up to its foot (0.075 of the nipple layer around its middle, 1 cm on the standard breast, at
+ //   Size 1) it is measured once, at the middle of the nipple: the plane fitted to the depth buffer 1 to 1.7 cm
+ //   around the middle (ginWideNormal). The normals of the tip itself point sideways and those at its foot lean
+ //   away from it; with them the far side of the tip would stay lit and the shadow would break off at the foot.
+ // - further out (from 0.13) it is the mesh normal at the pixel, so the laid-down light follows the curve of the
+ //   breast. With one plane for everything the shadow never comes down on a strongly curved breast: a bar.
+ // The middle is found from the pixel's nipple-layer coordinate and how it changes across the screen, followed
+ // in a straight line; pixels on different polygons land on slightly different points, which the wide fit and the
+ // generous distances below do not notice.
+ // Only the tip throws this shadow: what the walk meets must lie within 2.2 cm (at Size 1) of the middle, and
+ // the shadow fades out between 0.11 and 0.21 of the nipple layer from the middle (1.5 to 2.8 cm).
+ // Softness: how gently the shadow begins where a walk only grazes the tip (0.3 to 4 mm of depth), and how wide the
+ // light is (walks fanned out by 2 to 12 degrees to either side): soft sides that widen away from the tip.
+ // Size: how tall a tip is searched for (1.2 cm at 1), how wide it may be and how far around it the shadow may fall.
+ float2 nipFrom=i.auxiliary.xy-.5,nipFromX=ddx(i.auxiliary.xy),nipFromY=ddy(i.auxiliary.xy);
+ float nipDraw=saturate(_NipSelfShadow-1)*smoothstep(.75,.98,i.color.r)*step(.5,_UseNativeSkin)*step(.0001,_NipSelfShadowLength);
+ if(nipDraw>.0001){
+  float away=length(nipFrom),area=1-smoothstep(.11*_NipSelfShadowSize,.21*_NipSelfShadowSize,away);
+  if(area>.0001){
+   float turned=nipFromX.x*nipFromY.y-nipFromX.y*nipFromY.x;turned=abs(turned)<1e-12?1e-12:turned;
+   // pixels to the right and down from here to the middle of the layer
+   float2 back=float2(nipFrom.y*nipFromY.x-nipFrom.x*nipFromY.y,nipFrom.x*nipFromX.y-nipFrom.y*nipFromX.x)/turned;
+   float3 shift=dx*back.x+dy*back.y;shift*=min(1,.06/max(length(shift),1e-6));
+   float3 middleWorld=i.world+shift,middle=mul(UNITY_MATRIX_V,float4(middleWorld,1)).xyz;middle.z=-middle.z;
+   float3 plane=facing<0?-geometric:geometric;
+   float onTip=1-smoothstep(.075*_NipSelfShadowSize,.13*_NipSelfShadowSize,away);
+   if(onTip>.0001){
+    float2 lens=abs(float2(UNITY_MATRIX_P[0][0],UNITY_MATRIX_P[1][1]));
+    float2 middleUV=middle.xy*lens/lerp(max(middle.z,.01),1,unity_OrthoParams.w)*.5+.5;
+    float middleDepth=depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,float4(middleUV,0,0)));
+    float wider=lerp(middleDepth/max(viewDepth,.01),1,unity_OrthoParams.w);
+    float3 ray=lerp((i.world-_WorldSpaceCameraPos)/max(viewDepth,.01),-UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w);
+    float3 middleRay=lerp((middleWorld-_WorldSpaceCameraPos)/max(middle.z,.01),-UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w);
+    float4 wide=ginWideNormal(middleUV,middleWorld,middleDepth,middleRay,(dx-ray*depthStep.x)/uvStep.x*wider,(dy-ray*depthStep.y)/uvStep.y*wider,.017*sqrt(_NipSelfShadowSize),view,0);
+    plane=safeNormal(lerp(plane,wide.xyz,onTip*wide.w*(1-smoothstep(.012,.02,abs(middleDepth-middle.z)))));
+   }
+   float upright=dot(sun,plane);float3 along=sun-plane*upright,above=float3(0,1,0)-plane*plane.y;
+   float slope=1.7*_NipSelfShadowLength,tall=.012*_NipSelfShadowSize;
+   float3 lean=safeNormal(safeNormal(along+above*.15)*slope+plane);
+   if(upright>.0001){
+    float3 seen=mul((float3x3)UNITY_MATRIX_V,lean),axis=mul((float3x3)UNITY_MATRIX_V,plane);
+    float slack=(abs(depthStep.x)+abs(depthStep.y))*.75+.0002+viewDepth*.0002+slope*.00012;
+    nipTip=ginNipTipShadow(screenUV,viewDepth,float3(seen.xy,-seen.z),min(tall*sqrt(1+slope*slope),.07),tall,slack,lerp(.0003,.004,saturate(_NipSelfShadowSoftness)),
+                           middle,.022*_NipSelfShadowSize,float3(axis.xy,-axis.z),lerp(.035,.21,saturate(_NipSelfShadowSoftness)))
+           *nipDraw*area*smoothstep(.02,.2,upright);
+   }
+  }
  }
 #endif
 #endif
@@ -424,6 +481,8 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #ifdef GIN_SKIN
  // Native detail mask, green: painted shadow lines (collarbone, navel, knees).
  cast*=1-saturate(detailMask.g)*saturate(_DetailShadow);
+ // r31: the drawn shadow of the nipple's tip is a cast shadow like any other (it takes the shade colour).
+ cast*=1-nipTip;
 #endif
  h=hGeo*cast;
  float3 nativeTint=_Color.rgb;
@@ -507,6 +566,11 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  if(_RoundShade>.0001)result*=lerp(float3(1,1,1),_RoundShadeColor.rgb,pow(1-saturate(abs(dot(n,view))),max(_RoundShadePower,.1))*saturate(_RoundShade)*(1-saturate(unshaded)));
  // Contact Shadow: its own colour, a little lighter inside shade (skin shade is pale, so it must stay visible there).
  if(contact>.0001)result*=lerp(float3(1,1,1),_ContactShadowColor.rgb,contact*lerp(.6,1,band));
+#ifdef GIN_SKIN
+ // r31: the drawn shadow of the nipple's tip takes a colour of its own on top of the shade, so it also shows
+ // where the breast is in shade already.
+ if(nipTip>.0001)result*=lerp(float3(1,1,1),_NipSelfShadowColor.rgb,nipTip);
+#endif
 #if defined(GIN_SKIN) && !defined(GIN_FORWARD_ADD)
  // r30 AO Shade: its own colour, a little lighter inside shade, like the contact shadow.
  if(_AOShade>.0001){

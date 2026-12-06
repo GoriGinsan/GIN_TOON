@@ -4,7 +4,7 @@ Toon shader profiles for **Koikatsu (KK)** and **Koikatsu Sunshine (KKS)**, used
 
 Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters. A MatCap layer, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. The skin profile adds scatter, sheen, fine skin texture, sweat, light through flesh, veins, nipple options and a depth-based AO shade. Three Tess profiles add tessellation with smoothing and displacement. Map and item profiles keep legacy lighting.
 
-**Version 2.3.0.** No DLL is required.
+**Version 2.3.1.** No DLL is required.
 
 ## Download
 
@@ -138,7 +138,9 @@ The hidden part is gone in every pass (no outline, no shadow). It is a cut, so t
 
 **Detail normal** — `NormalMapDetail` has a bundled default texture (fine skin grain) and `DetailNormalTiling` (default 100). Setting the texture's own Scale in MaterialEditor overrides the tiling.
 
-**Nipple options** (body material) — `NipNormalFade` (the areola ignores the fine skin grain), `NipAlphaLow` / `NipAlphaHigh` (edge of the nipple layer), `NipFadeRadius` / `NipFadeWidth` (a round fade), `NipSelfShadow` / `NipSelfShadowSize` (towards 0 the nipple is lit like the breast around it), `NipNormalMap` / `NipNormalStrength` / `NipNormalShading` (a normal map of its own).
+**Nipple options** (body material) — `NipNormalFade` (the areola ignores the fine skin grain), `NipAlphaLow` / `NipAlphaHigh` (edge of the nipple layer), `NipFadeRadius` / `NipFadeWidth` (a round fade), `NipSelfShadow` / `NipSelfShadowSize` (towards 0 the nipple is lit like the breast around it; **above 1 the shadow of the nipple's tip is drawn**, see below), `NipNormalMap` / `NipNormalStrength` / `NipNormalShading` (a normal map of its own).
+
+**Nipple tip shadow** (body material, Skin and Skin Tess) — the tip of the nipple is too small for the scene's shadows, so from the front it is hard to see that it stands out. Raise `NipSelfShadow` above 1 (1.5 = half strength, 2 = full) and the shadow of the tip is drawn on the areola, on the side away from the scene light (downwards for a light from the front). `NipSelfShadowLength` sets how far it falls (0 = none), `NipSelfShadowSoftness` how soft its edge is, `NipSelfShadowColor` tints it (white = the toon shade colour only), `NipSelfShadowSize` how large a tip is looked for. It is measured in the camera's depth picture and needs a directional light with shadows. At 1 or below nothing changes.
 
 **Veins** (body material, all off by default) — a bundled vein map drives `VeinAmount`, `VeinCount`, `VeinUneven`, `VeinWidth`, `VeinSoftness`, `VeinBreakup`, `VeinColor`, `VeinRelief`, capillaries (`VeinCapillary`, `VeinCapillaryWidth`, `VeinCapillaryColor`), strength per body part (`VeinBreast`, `VeinTorso`, `VeinArm`, `VeinHand`, `VeinLeg`, `VeinFoot`) and the faint blue of breast skin (`BreastBlue`, `BreastBlueColor`, `BreastBlueSpread`, `BreastBlueSize`, `BreastBlueHeight`). `VeinMask` limits them (red = veins, green = capillaries, blue = breast blue). A natural starting point on fair skin: VeinAmount 0.35, VeinCount 0.45, VeinBreast 1.5, VeinCapillary 0.3, BreastBlue 0.5. Leave them at 0 on the face material.
 

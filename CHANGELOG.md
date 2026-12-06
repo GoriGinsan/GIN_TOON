@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.3.1
+
+### Added
+
+- **Nipple tip shadow** on Skin and Skin Tess: `NipSelfShadow` now runs to 2. Above 1 the shadow of the nipple's tip is drawn on the areola, on the side away from the scene light, so the tip reads as standing out even from the front. New values: `NipSelfShadowLength`, `NipSelfShadowSoftness`, `NipSelfShadowColor`. `NipSelfShadowSize` also sets how large a tip is looked for.
+
+### Unchanged
+
+- With `NipSelfShadow` at 1 or below (the default is 1) the picture is the same as in 2.3.0. No default value changed.
+
+### Known limits
+
+- In an extreme close-up the sides of the shadow show small angular steps; a higher `NipSelfShadowSoftness` hides most of it.
+- The shadow depends on the real shape of the tip: a flat nipple throws little. From the side it is a thin streak.
+- Directional light with shadows only; point and spot lights do not get the tip shadow. Direct3D 11.
+- Not yet tested: KKS, the main game and Maker, editing the values in the MaterialEditor window followed by card save and reload, other bodies and nipple shapes, clothes over the nipple, motion, frame rate.
+
 ## 2.3.0
 
 Includes the changes of the unpublished 2.1.0 and 2.2.0 builds. 15 profiles.
