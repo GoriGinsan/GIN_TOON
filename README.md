@@ -2,15 +2,17 @@
 
 Toon shader profiles for **Koikatsu (KK)** and **Koikatsu Sunshine (KKS)**, used through **MaterialEditor**.
 
-Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters. A MatCap layer, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. The skin profile adds scatter, sheen, fine skin texture, sweat, light through flesh, veins, nipple options and a depth-based AO shade. Three Tess profiles add tessellation with smoothing and displacement. Map and item profiles keep legacy lighting.
+Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters. A MatCap layer, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. The skin profile adds scatter, sheen, fine skin texture, sweat, light through flesh, veins, nipple options and a depth-based AO shade. The Manko layer puts a high-resolution picture and a MatCap of its own on the genital area of the body, on a low-distortion unwrap for supported bodies. Three Tess profiles add tessellation with smoothing and displacement. Map and item profiles keep legacy lighting.
 
-**Version 2.3.1.** No DLL is required.
+**Version 2.4.0.** No DLL is required.
 
 ## Download
 
 **[Download GIN_Toon_Shaders.zipmod](https://github.com/GoriGinsan/GIN_TOON/releases/latest/download/GIN_Toon_Shaders.zipmod)**
 
 You do not need Git, the source code, or a GitHub account. [All releases](https://github.com/GoriGinsan/GIN_TOON/releases)
+
+Optional, for painting pictures for the [Manko layer](#manko-layer-body-material-skin-and-skin-tess): **[Download GIN_Toon_Manko_Guides.zip](https://github.com/GoriGinsan/GIN_TOON/releases/latest/download/GIN_Toon_Manko_Guides.zip)** (guides and vertex tables; nothing in it goes into the game folder).
 
 ## Requirements
 
@@ -144,12 +146,55 @@ The hidden part is gone in every pass (no outline, no shadow). It is a cut, so t
 
 **Veins** (body material, all off by default) — a bundled vein map drives `VeinAmount`, `VeinCount`, `VeinUneven`, `VeinWidth`, `VeinSoftness`, `VeinBreakup`, `VeinColor`, `VeinRelief`, capillaries (`VeinCapillary`, `VeinCapillaryWidth`, `VeinCapillaryColor`), strength per body part (`VeinBreast`, `VeinTorso`, `VeinArm`, `VeinHand`, `VeinLeg`, `VeinFoot`) and the faint blue of breast skin (`BreastBlue`, `BreastBlueColor`, `BreastBlueSpread`, `BreastBlueSize`, `BreastBlueHeight`). `VeinMask` limits them (red = veins, green = capillaries, blue = breast blue). A natural starting point on fair skin: VeinAmount 0.35, VeinCount 0.45, VeinBreast 1.5, VeinCapillary 0.3, BreastBlue 0.5. Leave them at 0 on the face material.
 
+**Skin overlay layers** — the game's own layers are shown in MaterialEditor: `overtex1` / `overcolor1` (body: nipple and areola picture and colour; face: lips), `overtex2` / `overcolor2` (body: pubic hair; face: blush), `overtex3` / `overcolor3` (body: a free third layer; face: eye shadow).
+
+#### Manko layer (body material, Skin and Skin Tess)
+
+The body can only be painted through one body texture, so the genital area has very few pixels (about 88 × 238 of a 2048 texture). The Manko layer is a second picture for that area with its own resolution, plus a MatCap of its own with a mask. It lies above the body texture and the veins and below the nipple layer, pubic hair, paint and overlays, and is lit and shaded like the body texture. Direct3D 11.
+
+It has two modes:
+
+- **Rectangle mode** (every body): the picture fills one rectangle of the body's UV. Simple, but it follows the body's own UV, which is stretched and squeezed around the genitals, so circles and text bend.
+- **Unwrap mode** (GIN Puffy, GIN Kupaa3 and SAC Kupaa so far): the picture lies on a low-distortion unwrap of the crotch made from the mesh. Circles stay round and text stays as written. The layout is the same for the supported bodies (100 px per cm in a 2048 picture), so a picture painted for one lands close on another.
+
+Unwrap mode, step by step (files from `GIN_Toon_Manko_Guides.zip`):
+
+1. On the body material (`cf_m_body`), load `unwrap/<body>_unwrap_map.png` into `MankoWarp`. This is a small table that tells the shader where each vertex of that body lies in the unwrap. Never edit or resize it. The table of another body shows nothing.
+2. Set `MankoGuide` to 1: a light-blue grid and a red border on the body show that the mode is on and where the picture reaches. Set it back to 0.
+3. Paint on `unwrap/<body>_unwrap_guide.png` (or put `<body>_unwrap_wire.png` over your painting as a layer) and load the painting into `MankoTex`. Any size; 2048 × 2048 gives 100 px per cm. The small island on the right is the inside of the vagina (outer ring = entrance).
+
+`examples/unwrap_test.png` (grid, circles, text) and `examples/unwrap_tone.png` (an example for Tone with the skin colour 240, 200, 190) are there to try it.
+
+Two ways to blend with the skin around it:
+
+- **Replace** (`MankoBlend` 0): paint only the design on a transparent ground and let its alpha fade out.
+- **Tone** (`MankoBlend` 1): paint a full picture on a flat skin-coloured ground and set `MankoSkinColor` to that ground colour (the same numbers as in the paint tool). The ground disappears into the character's own skin whatever its colour; only the differences (blush, shading, lines) are carried over.
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `MankoTex` | none | the picture. RGB = colour, A = where it covers |
+| `MankoWarp` | none | the vertex table of the body. With it the layer is in unwrap mode |
+| `MankoStrength` | 1 | overall strength |
+| `MankoX`, `MankoY`, `MankoWidth`, `MankoHeight` | 0.1565, 0.552, 0.09, 0.18 | rectangle mode: centre and size of the rectangle in body UV. Not used in unwrap mode |
+| `MankoFade` | 0.3 | soft edge. Rectangle mode: share of the rectangle, from the edge inwards. Unwrap mode: 1 = the outer 1.5 cm of the patch. 0 = hard edge |
+| `MankoBlend` | 0 | 0 = Replace, 1 = Tone |
+| `MankoSkinColor` | white | Tone: the colour the picture uses for plain skin |
+| `MankoColor` | white | tint; its alpha is a second strength |
+| `MankoHue`, `MankoSaturation`, `MankoBrightness` | 0, 1, 1 | colour controls. In Tone they act on what the picture does to the skin, so plain skin stays plain skin |
+| `MankoGuide` | 0 | 1 = shows the rectangle (rectangle mode) or a 16 × 16 grid of the picture and the border of the patch (unwrap mode) |
+| `MankoMask` | white | red channel: where the Manko MatCap appears |
+| `MankoMatCapStrength` | 0 | strength of the Manko MatCap |
+| `MankoMatCapPreset`, `MankoMatCapTex`, `MankoMatCapBlend`, `MankoMatCapColor`, `MankoMatCapBlur`, `MankoMatCapNormal` | 5, none, 0, white, 0, 1 | as the MatCap layer's properties of the same names |
+
+With no picture and MatCap strength 0 (the defaults) nothing changes. `rectangle/` in the guide pack holds guides of the default rectangle for the stock body and the three bodies above. Limits: an update of a body mod that changes its mesh needs a new table; inside the vagina the unwrap is stretched up to about three times (for colour, not for text); the border fade follows the triangles, so it is coarser on a low-poly body.
+
 ### Iris layer (`GIN/Toon Shader_Hitomi`)
 
 `EyeDepth`, `EyePupilSize`, `EyeLidShadow` (+ height, colour), `EyeLimbus`, `EyeFiber`, `EyeCaustic`, `EyeGlow`, `EyeHighlightGlow`, `EyeShimmer` (+ speed), `EyeMatCap`, `EyeIrisSize`. The iris does not reflect scene lights.
 
 ## Compatibility notes
 
+- **The Manko layer** (new in 2.4.0) is compiled for Direct3D 11 only. Its unwrap mode reads the number of each vertex, so it needs the table made for exactly the body mesh in use.
 - **The Skin profile's default values changed in 2.2.0/2.3.0** (25 values: rounder and pinker shading at the edges, fine skin texture, a little gloss). MaterialEditor applies a profile's defaults when it sets the shader, so a card saved with 2.0.0 changes wherever it stored no value of its own. Values you set yourself are kept.
 - **`GIN/Toon Shader_Skin Tess` is back** as a new implementation (it was removed in 2.0.0). A material saved with the old profile finds a shader again, but its old Tess values may not apply.
 - **Tess profiles need Direct3D 11** and have no fallback on Direct3D 9.
@@ -162,11 +207,13 @@ The hidden part is gone in every pass (no outline, no shadow). It is a cut, so t
 
 Tested in an isolated KK CharaStudio (Direct3D 11, hidden window) with character cards: all 15 profiles load and register. With the new options left alone the picture matches the previous build, apart from the new Skin defaults. Tessellation (divisions, smoothing, smoothing mask, displacement), AO Shade (bare and clothed) and the User Alpha Mask on face and item materials each change the picture as described; so did the MatCap presets, thickness, contact shadow, nipple options and veins in the builds that introduced them (2.1.0, 2.2.0).
 
+The Manko layer (2.4.0) was tested the same way on GIN Puffy, GIN Kupaa3 and SAC Kupaa: rectangle and unwrap mode, guide, fade, Replace, Tone, colour controls, MatCap with and without mask, Skin and Skin Tess; with the layer left alone the picture matches 2.3.1.
+
 **Not yet tested:** KKS, Direct3D 9 at run time, the main game and Maker, choosing profiles and editing values by hand in the MaterialEditor window followed by card save and reload, a Studio item on the Item / Item Tess profiles (they were tested on character materials), other body mods and male bodies, motion (grain, tessellation while the camera moves), and frame rate. Reports are welcome in [Issues](https://github.com/GoriGinsan/GIN_TOON/issues).
 
 ## Source
 
-`src/Shaders` holds the shader source (Unity 5.6.2f1, the Unity version of KK). `src/Textures` holds the two bundled textures. `src/manifest.xml` is the Sideloader manifest with the MaterialEditor property list. The zipmod is built from these by compiling them into AssetBundles with Unity 5.6.2f1.
+`src/Shaders` holds the shader source (Unity 5.6.2f1, the Unity version of KK). `src/Textures` holds the two bundled textures. `src/manifest.xml` is the Sideloader manifest with the MaterialEditor property list. `src/Tools` holds the generator of the unwrap guides and vertex tables (`unwrap.py`, Python with numpy, scipy and Pillow; the table format is described at its top). The zipmod is built from these by compiling them into AssetBundles with Unity 5.6.2f1.
 
 All rights reserved. No AI training and no AI-assisted extraction or reuse; see [NOTICE.txt](NOTICE.txt).
 

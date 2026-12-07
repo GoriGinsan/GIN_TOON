@@ -26,6 +26,9 @@ struct ginTessIn{float4 vertex:POSITION;float3 normal:NORMAL;float4 tangent:TANG
 #if defined(GIN_VERTEX_COLOR) || defined(GIN_SKIN)
  float4 color:COLOR;
 #endif
+#if defined(GIN_WARP) && defined(GIN_TESS_FULL)
+ uint vid:SV_VertexID;
+#endif
 };
 struct ginTessPoint{float4 vertex:INTERNALTESSPOS;float3 normal:NORMAL;float4 tangent:TANGENT;float2 uv:TEXCOORD0;
 #ifdef GIN_SKIN
@@ -33,6 +36,9 @@ struct ginTessPoint{float4 vertex:INTERNALTESSPOS;float3 normal:NORMAL;float4 ta
 #endif
 #if defined(GIN_VERTEX_COLOR) || defined(GIN_SKIN)
  float4 color:COLOR;
+#endif
+#if defined(GIN_WARP) && defined(GIN_TESS_FULL)
+ float4 warpA:TEXCOORD3;float2 warpB:TEXCOORD4;
 #endif
 };
 struct ginTessFactors{float edge[3]:SV_TessFactor;float inside:SV_InsideTessFactor;};
@@ -43,6 +49,9 @@ ginTessPoint ginTessVert(ginTessIn v){
 #endif
 #if defined(GIN_VERTEX_COLOR) || defined(GIN_SKIN)
  o.color=v.color;
+#endif
+#if defined(GIN_WARP) && defined(GIN_TESS_FULL)
+ ginWarpVertex(v.vid,v.uv,o.warpA,o.warpB);
 #endif
  return o;
 }
@@ -103,6 +112,9 @@ GIN_TESS_OUT ginDomain(ginTessFactors factors,const OutputPatch<ginTessPoint,3> 
 #endif
 #if defined(GIN_VERTEX_COLOR) || defined(GIN_SKIN)
  v.color=p[0].color*b.x+p[1].color*b.y+p[2].color*b.z;
+#endif
+#ifdef GIN_WARP
+ v.warpA=p[0].warpA*b.x+p[1].warpA*b.y+p[2].warpA*b.z;v.warpB=p[0].warpB*b.x+p[1].warpB*b.y+p[2].warpB*b.z;
 #endif
  return vert(v);
 #else

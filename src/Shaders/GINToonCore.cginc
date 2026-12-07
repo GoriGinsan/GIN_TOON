@@ -1,4 +1,6 @@
 // Upgrade NOTE: replaced 'mul(UNITY_MATRIX_MVP,*)' with 'UnityObjectToClipPos(*)'
+// Upgrade NOTE: excluded shader from DX11; has structs without semantics (struct appdata members warpA,warpB)
+#pragma exclude_renderers d3d11
 
 // GIN original ShaderLab/HLSL implementation. No purchased graph or texture.
 #define GIN_LIT_PASS 1
@@ -37,6 +39,43 @@ float _NormalEncoding,_LightTintStrength,_LightIntensityInfluence,_AdditionalLig
 float _MatCapStrength,_MatCapRotation,_UseMatCapTexture,_MetalDetailedShadow,_DepthRimStrength,_DepthRimWidth,_DepthRimThreshold;
 float _HairSpecular,_HairSpecularWidth,_HairDirection,_HairSpecularShift,_SpecularSize,_SpecularSoftness,_EmissionChannel;
 float _SheerStrength,_SheerPower;float _Wetness,_WetDarkening,_WetSmoothness,_WaterNormalScale,_WaterNormalStrength,_WaterFresnel,_WaterReflection,_DepthFade,_FoamWidth,_FoamStrength;
+// Manko layer, unwrap mode. MankoWarp is a vertex table of the body (made by source/guides/unwrap.py): the vertex
+// function reads, by the number of the vertex, where that vertex lies in a low-distortion unwrap of the crotch, and
+// the picture is laid on that unwrap. Nothing depends on the body UV, so places where the UV is squeezed or folded
+// show the picture as cleanly as the rest. Layout: 256 texels wide, four blocks of Hb rows (Hb = height / 4);
+// vertex i at x = i % 256, y = i / 256 of each block.
+//  block 0, 1  coordinate A, B in the picture, 12 bits per axis (R = x high 8, G = y high 8, B = x low 4 | y low 4)
+//  block 2     R = distance from the border of the patch, G = selector (1 main island, 128 rim of a pocket,
+//              255 inside a pocket), B = 255 for a vertex of the patch
+//  block 3     the vertex's place in the rectangle centre .1565/.552, size .09 x .18 of the body UV, packed like A:
+//              compared with the UV of the vertex, so the table of another body shows nothing
+// The last texel is a grey marker that shows whether the picture arrived as sRGB.
+UNITY_DECLARE_TEX2D_NOSAMPLER(_MankoWarp);float4 _MankoWarp_TexelSize;
+#if defined(GIN_SKIN) && defined(SHADER_API_D3D11)
+#define GIN_WARP 1
+float3 ginWarpBytes(int x,int y,float srgb){
+ float3 c=_MankoWarp.Load(int3(x,y,0)).rgb;
+ float3 e=lerp(c,lerp(c*12.92,1.055*pow(max(c,1e-6),1/2.4)-.055,step(.0031308,c)),srgb);
+ return floor(e*255+.5);
+}
+float2 ginWarp12(float3 b){float xl=floor(b.z/16);return float2(b.x*16+xl,b.y*16+b.z-xl*16)/4095;}
+void ginWarpVertex(uint vid,float2 uv,out float4 wa,out float2 wb){
+ wa=0;wb=0;
+ if(_MankoWarp_TexelSize.z>16){
+  int W=(int)(_MankoWarp_TexelSize.z+.5),Hb=(int)(_MankoWarp_TexelSize.w*.25+.5);
+  int x=(int)(vid%(uint)W),y=(int)(vid/(uint)W);
+  if(y<Hb){
+   float srgb=step(_MankoWarp.Load(int3(W-1,4*Hb-1,0)).r,.35);
+   float3 c=ginWarpBytes(x,y+2*Hb,srgb);
+   float2 key=ginWarp12(ginWarpBytes(x,y+3*Hb,srgb)),w=(uv-float2(.1565,.552))/float2(.09,.18)+.5;
+   if(c.b>127&&max(abs(key.x-w.x),abs(key.y-w.y))<.004){
+    wa=float4(ginWarp12(ginWarpBytes(x,y,srgb)),ginWarp12(ginWarpBytes(x,y+Hb,srgb)));
+    wb=float2((c.g-128)/127,c.r/255);
+   }
+  }
+ }
+}
+#endif
 struct appdata {float4 vertex:POSITION;float3 normal:NORMAL;float4 tangent:TANGENT;float2 uv:TEXCOORD0;
 #ifdef GIN_SKIN
 float2 uv1:TEXCOORD1;float2 uv2:TEXCOORD2;float2 uv3:TEXCOORD3;
@@ -45,10 +84,20 @@ float2 uv1:TEXCOORD1;float2 uv2:TEXCOORD2;float2 uv3:TEXCOORD3;
 #if defined(GIN_VERTEX_COLOR) || defined(GIN_SKIN)
  float4 color:COLOR;
 #endif
+#ifdef GIN_WARP
+#ifdef GIN_TESS
+ float4 warpA;float2 warpB;
+#else
+ uint vid:SV_VertexID;
+#endif
+#endif
 };
 struct v2f {float4 pos:SV_POSITION;float2 uv:TEXCOORD0;float3 normal:TEXCOORD1;float3 world:TEXCOORD2;float4 color:TEXCOORD3;float4 tangent:TEXCOORD4;LIGHTING_COORDS(5,6) float4 screen:TEXCOORD7;
 #ifdef GIN_SKIN
 float4 auxiliary:TEXCOORD8;float2 auxiliary2:TEXCOORD9;
+#endif
+#ifdef GIN_WARP
+float4 warpA:TEXCOORD10;float2 warpB:TEXCOORD11;
 #endif
 };
 float3 safeNormal(float3 n){float l=dot(n,n);return l>1e-10&&l<1e15?n*rsqrt(l):float3(0,1,0);}
@@ -83,6 +132,13 @@ v2f vert(appdata v){v2f o;UNITY_INITIALIZE_OUTPUT(v2f,o);v.vertex.xyz+=ginInflat
  
 #ifdef GIN_SKIN
  o.uv=v.uv;o.auxiliary=float4(v.uv1,v.uv2);o.auxiliary2=v.uv3;
+#ifdef GIN_WARP
+#ifdef GIN_TESS
+ o.warpA=v.warpA;o.warpB=v.warpB;
+#else
+ ginWarpVertex(v.vid,v.uv,o.warpA,o.warpB);
+#endif
+#endif
 #elif defined(GIN_HITOMI)
  o.uv=v.uv;
 #else
@@ -212,7 +268,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  uvStep=float2(abs(uvStep.x)<1e-7?1e-7:uvStep.x,abs(uvStep.y)<1e-7?1e-7:uvStep.y);
  float2 depthStep=float2(ddx(viewDepth),ddy(viewDepth));
  float2 depthPerUV=clamp(depthStep,-.05,.05)/uvStep;
- float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0,nipTip=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
+ float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0,nipTip=0,areaCap=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
 #ifdef GIN_SKIN
  float2 uv=TRANSFORM_TEX(i.uv,_MainTex);ginSkinClip(i.uv);ginUserMask(i.uv);
 #elif defined(GIN_HITOMI)
@@ -235,6 +291,9 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  // layers and the overlays.
  GinVein vein=ginVeins(i.uv,ddx(i.uv),ddy(i.uv),i.auxiliary.xy,i.color.r*step(.5,_UseNativeSkin));
  skinBase*=vein.tint;veinRelief=vein.relief;
+ // r33 Manko layer: a picture of its own on one rectangle of the body UV. It takes the place of the body texture
+ // there: the nipple layer, the pubic hair, the paint layers and the overlays stay above it.
+ GinArea area=ginAreaSetup(i.uv,i.warpA,i.warpB);float2 areaPx=abs(area.dx)+abs(area.dy);skinBase=ginAreaColor(skinBase,area);areaCap=_MankoMatCapStrength*area.cap;
 #endif
  t.rgb=ginSkinColor(skinBase,i.auxiliary.xy,i.auxiliary.zw,i.auxiliary2,i.color,nipGloss,nipCover,nipCoord);
  float2 nipDx=ddx(nipCoord),nipDy=ddy(nipCoord);
@@ -655,7 +714,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #ifdef GIN_STYLE
  // r28: MatCap layer (r30: the second layer was removed). The picture is looked up by the normal as the camera sees it; with perspective correction
  // the camera axis is replaced by the line of sight, so the picture does not slide towards the screen edges.
- if(_MatCap1Strength>.0001){
+ if(_MatCap1Strength>.0001||areaCap>.0001){
   float3 capFwd=safeNormal(lerp(UNITY_MATRIX_V[2].xyz,view,saturate(_MatCapPerspective)));
   float3 capRight=cross(lerp(UNITY_MATRIX_V[1].xyz,float3(0,1,0),saturate(_MatCapWorldUp)),capFwd);
   capRight=dot(capRight,capRight)>1e-4?normalize(capRight):UNITY_MATRIX_V[0].xyz;
@@ -668,6 +727,15 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
    c*=_MatCap1Color.rgb*lerp(float3(1,1,1),base,saturate(_MatCap1Albedo));
    result=ginCapBlend(result,c,lighting,_MatCap1Blend,_MatCap1Strength*capMask.r*GIN_CAP_AREA(_MatCap1Area)*lerp(1,band,saturate(_MatCap1Shadow))*glossKeep);
   }
+#ifdef GIN_SKIN
+  // r33: the Manko layer's own MatCap, inside its rectangle and mask only.
+  if(areaCap>.0001){
+   float2 p=ginCapPoint(capRight,capUp,safeNormal(lerp(nFlat,n,saturate(_MankoMatCapNormal))),0,1);float3 c;
+   if(_MankoMatCapPreset>.5)c=ginCapPreset(_MankoMatCapPreset,p,_MankoMatCapBlur);
+   else c=_MankoMatCapTex.SampleLevel(GIN_CAP_SAMPLER,clamp(p*.49+.5,.004,.996),ginCapLod(_MankoMatCapBlur,capVariance,1,_MankoMatCapTex_TexelSize.z)).rgb;
+   result=ginCapBlend(result,c*_MankoMatCapColor.rgb,lighting,_MankoMatCapBlend,areaCap*glossKeep);
+  }
+#endif
  }
 #ifdef GIN_SKIN
  // Light through flesh: seen against the light, the edge of a limb is the short way through it. Thin flesh lets
@@ -695,6 +763,9 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #ifdef GIN_SKIN
  // Skin overlays with Keep Color: the painted colour, darkened only by the shadow tint.
  result=result*(1-overlayMask)+overlayFlat*lerp(_ShadowTint.rgb,float3(1,1,1),lit)*lighting;
+#endif
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+ if(_MankoGuide>.5)result=ginAreaGuide(result,area,areaPx);
 #endif
  result=lerp(result,base,_Unlit);
  // Re-encode for the selected Studio filter; emission stays additive after it.

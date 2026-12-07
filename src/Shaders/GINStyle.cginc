@@ -29,6 +29,81 @@ float4 _RoundShadeColor,_BackFaceColor,_FuzzColor,_ContactShadowColor;
 #ifdef GIN_SKIN
 float _FleshGlow,_FleshThickness;float4 _FleshGlowColor;
 #endif
+#ifdef GIN_SKIN
+// r33 Manko layer: a picture and a MatCap of their own on one rectangle of the body UV. The body texture gives the
+// genitals (or any other small part) a few thousand pixels; the rectangle gets a whole texture.
+//  X, Y, Width, Height  the rectangle on the first UV (the UV of the body texture). The picture's lower left corner
+//                       lies at X - Width/2, Y - Height/2. The defaults frame the genitals of the game's body and
+//                       of every body built on its UV layout.
+//  Fade      share of the way from the middle to the edge over which the layer fades out (rounded corners)
+//  Strength  opacity of the picture; its alpha says where it covers
+//  Blend     0 the picture replaces the skin; 1 the picture only tones the skin: skin * picture / Skin Color.
+//            Skin Color is the colour the picture uses for untouched skin (white for a picture drawn on white), so
+//            the same picture fits a pale and a tanned body.
+//  Hue, Saturation, Brightness, Color   adjust the picture before it is blended
+//  Mask      red channel: where the Manko MatCap shows (white without a picture: the whole rectangle)
+//  Warp      the vertex table of the body: unwrap mode (see GINToonCore.cginc). X, Y, Width and Height are not used then.
+// The picture is part of the skin's base colour: it is lit, shaded and filter-compensated like skin.
+UNITY_DECLARE_TEX2D_NOSAMPLER(_MankoTex);UNITY_DECLARE_TEX2D_NOSAMPLER(_MankoMask);UNITY_DECLARE_TEX2D_NOSAMPLER(_MankoMatCapTex);
+float4 _MankoColor,_MankoSkinColor,_MankoMatCapColor,_MankoMatCapTex_TexelSize;
+float _MankoStrength,_MankoX,_MankoY,_MankoWidth,_MankoHeight,_MankoFade,_MankoBlend,_MankoHue,_MankoSaturation,_MankoBrightness,_MankoGuide;
+float _MankoMatCapStrength,_MankoMatCapPreset,_MankoMatCapBlend,_MankoMatCapBlur,_MankoMatCapNormal;
+// at: 0..1 inside the picture. dx, dy: its screen derivatives. fade: 1 in the middle, 0 at and beyond the edge.
+// cover: where the picture was drawn. cap: where the Manko MatCap shows. edge: unwrap mode only, 0 at the border of
+// the patch .. 1 well inside; -1 otherwise.
+struct GinArea{float2 at;float2 dx;float2 dy;float fade;float cover;float cap;float edge;};
+// wa, wb: what the vertex function read from the vertex table (ginWarpVertex), interpolated. wa = coordinate A, B;
+// wb = selector, distance from the border of the patch. The selector is above 0 on the triangles of a pocket.
+GinArea ginAreaSetup(float2 uv,float4 wa,float2 wb){
+ GinArea a;a.cover=0;a.cap=0;a.edge=-1;
+ float4 wx=ddx(wa),wy=ddy(wa);float2 ux=ddx(uv),uy=ddy(uv);
+ if(_MankoWarp_TexelSize.z>16){
+  bool pocket=wb.x>0;
+  a.at=pocket?wa.zw:wa.xy;a.dx=pocket?wx.zw:wx.xy;a.dy=pocket?wy.zw:wy.xy;
+  a.edge=saturate(wb.y);a.fade=smoothstep(0,max(saturate(_MankoFade),.004),a.edge)*step(.0005,a.edge);
+ }else{
+  float2 size=max(float2(_MankoWidth,_MankoHeight),1e-4);
+  a.at=(uv-float2(_MankoX,_MankoY))/size+.5;a.dx=ux/size;a.dy=uy/size;
+  float2 d=abs(a.at-.5)*2;float f=max(saturate(_MankoFade),.004);
+  a.fade=(1-smoothstep(0,1,length(saturate((d-(1-f))/f))))*step(max(d.x,d.y),1);
+ }
+ return a;
+}
+float3 ginAreaTone(float3 c){
+ float s,co;sincos(_MankoHue*6.2831853,s,co);float3 k=float3(.57735,.57735,.57735);
+ c=c*co+cross(k,c)*s+k*dot(k,c)*(1-co);
+ return max(lerp(dot(c,float3(.2126,.7152,.0722)).xxx,c,_MankoSaturation)*_MankoBrightness,0)*_MankoColor.rgb;
+}
+float3 ginAreaColor(float3 base,inout GinArea a){
+ if(a.fade<=0)return base;
+ float2 gx=a.dx,gy=a.dy;
+ a.cap=_MankoMask.SampleGrad(GIN_CAP_SAMPLER,a.at,gx,gy).r*a.fade;
+ if(_MankoStrength<=.0001)return base;
+ float4 p=_MankoTex.SampleGrad(GIN_CAP_SAMPLER,a.at,gx,gy);
+ // Tone: the picture divided by its own skin colour is what the picture does to skin. The colour controls act on
+ // that, so the picture's plain skin stays the body's own skin at any hue or saturation.
+ float blend=saturate(_MankoBlend);float3 c=ginAreaTone(lerp(p.rgb,p.rgb/max(_MankoSkinColor.rgb,.02),blend));
+ a.cover=saturate(p.a*_MankoColor.a*_MankoStrength)*a.fade;
+ return lerp(base,lerp(c,base*c,blend),a.cover);
+}
+// Guide: the rectangle in red, the part at full strength in light blue, the middle line dotted.
+// px: fwidth of at, taken outside any branch.
+float3 ginAreaGuide(float3 result,GinArea a,float2 px){
+ if(a.edge>=0){
+  // unwrap mode: a grid of 16 x 16 squares of the picture, the border of the patch in red; nothing outside the patch
+  if(a.edge<=.0005)return result;
+  px=clamp(px,1e-6,.03);float2 g=abs(frac(a.at*16+.5)-.5)/(px*16);float grid=1-saturate(min(g.x,g.y)/1.2);
+  result=lerp(result,float3(.2,.75,1),max(.12,grid*.85));
+  return lerp(result,float3(1,0,0),1-smoothstep(.02,.06,a.edge));
+ }
+ px=max(px*2,1e-6);float2 d=abs(a.at-.5)*2;float f=1-saturate(_MankoFade),inside=step(max(d.x,d.y),1);
+ float frame=max((1-saturate(abs(d.x-1)/(px.x*2.5)))*step(d.y,1+px.y*2.5),(1-saturate(abs(d.y-1)/(px.y*2.5)))*step(d.x,1+px.x*2.5));
+ float full=max((1-saturate(abs(d.x-f)/(px.x*1.5)))*step(d.y,f),(1-saturate(abs(d.y-f)/(px.y*1.5)))*step(d.x,f));
+ float middle=(1-saturate(abs(a.at.x-.5)*2/(px.x*1.2)))*inside*step(.5,frac(a.at.y*20));
+ result=lerp(result,float3(.2,.75,1),max(inside*.12,max(full,middle)*.85));
+ return lerp(result,float3(1,0,0),frame);
+}
+#endif
 #ifdef GIN_TESS
 // r30 Tess profiles: the relief of the displacement map, for the lighting. The tessellation stage moves the surface
 // along its normal but cannot turn the normal; here the slope of the height map does, measured over one texel of

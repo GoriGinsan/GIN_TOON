@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.4.0
+
+Includes the change of the unpublished 2.3.2 build.
+
+### Added
+
+- **Manko layer** on Skin and Skin Tess (body material): a second, high-resolution picture for the genital area with its own MatCap and mask (`MankoTex`, `MankoStrength`, `MankoFade`, `MankoBlend`, `MankoSkinColor`, `MankoColor`, `MankoHue`, `MankoSaturation`, `MankoBrightness`, `MankoGuide`, `MankoMask`, `MankoMatCap*`). Replace or Tone blending; Tone leaves plain skin exactly as it is, so the picture blends with any skin colour.
+- **Rectangle mode**: the picture fills a rectangle of the body UV (`MankoX`, `MankoY`, `MankoWidth`, `MankoHeight`). Works on every body.
+- **Unwrap mode**: with a vertex table of the body in `MankoWarp` the picture lies on a low-distortion unwrap of the crotch, so circles and text keep their shape. Tables and guides for GIN Puffy, GIN Kupaa3 and SAC Kupaa are in the separate download `GIN_Toon_Manko_Guides.zip`.
+- **Skin overlay layers shown**: `overtex1`–`overtex3` and `overcolor1`–`overcolor3` of Skin and Skin Tess appear in MaterialEditor (nipple and areola, pubic hair, a free third layer; on the face lips, blush, eye shadow).
+
+### Unchanged
+
+- With no Manko picture and Manko MatCap strength 0 (the defaults) the picture is the same as in 2.3.1. No default value changed.
+
+### Known limits
+
+- Unwrap mode exists for three bodies only. An update of a body mod that changes its mesh needs a new table; the table of another body shows nothing.
+- Inside the vagina the unwrap is stretched up to about three times. The border fade follows the triangles of the mesh.
+- Rectangle mode follows the body's own UV: lines bend where it is stretched and are cut at UV seams.
+- Direct3D 11.
+- Not yet tested: KKS, the main game and Maker, card save and reload, other bodies in unwrap mode, body meshes changed by other plugins at run time, frame rate.
+
 ## 2.3.1
 
 ### Added
