@@ -45,7 +45,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _CastShadowSoftness("Cast Shadow Softness",Range(0,1))=.7
  _FilterStrength("Studio Filter Compensation",Range(0,1))=1
  _ShadowChroma("Shadow Saturation",Range(0,1))=0
- _GINShaderRevision("GIN Shader Revision",Float)=23
+ _GINShaderRevision("GIN Shader Revision",Float)=24
  _Inflate("Thickness Offset mm",Range(-10,10))=0
  _InflateMask("Thickness Offset Mask R",2D)="white"{}
  _RoundShade("Round Shade",Range(0,1))=0

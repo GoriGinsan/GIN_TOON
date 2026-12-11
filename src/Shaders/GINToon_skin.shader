@@ -75,7 +75,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _SkinWetGloss("Wet Gloss",Range(0,2))=1
  _SkinSky("Skin Sky Reflection",Range(0,1))=.5
  _SkinWetDepth("Wet Skin Colour Depth",Range(0,1))=.5
- _GINShaderRevision("GIN Shader Revision",Float)=23
+ _GINShaderRevision("GIN Shader Revision",Float)=24
  _AOShade("AO Shade",Range(0,1))=0
  _AOShadeDistance("AO Shade Distance cm",Range(.5,30))=6
  _AOShadeBlur("AO Shade Blur",Range(0,1))=.6
@@ -106,6 +106,8 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _MankoMatCapColor("Manko MatCap Color",Color)=(1,1,1,1)
  _MankoMatCapBlur("Manko MatCap Blur",Range(0,1))=0
  _MankoMatCapNormal("Manko MatCap Follows Normal Map",Range(0,1))=1
+ _NeckDetailFade("Neck Detail Fade (alpha of the detail normal taken away at the head seam)",Range(0,1))=0
+ _NeckDetailFadeLength("Neck Detail Fade Length cm (from the head seam down the neck)",Range(.5,8))=5
  _DetailNormalTiling("Detail Normal Tiling (small tile texture at Scale 1)",Range(1,400))=100
  _NipNormalFade("Nip Area Ignores Body Normal Maps",Range(0,1))=0
  _NipAlphaLow("Nip Edge Alpha Cut",Range(0,1))=0

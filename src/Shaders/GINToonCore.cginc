@@ -360,7 +360,12 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   if(abs(fineScale.x-1)+abs(fineScale.y-1)<.0001&&_NormalMapDetail_TexelSize.z<513)fineScale=max(_DetailNormalTiling,.01);
 #endif
   float3 fine=UnpackNormal(tex2D(_NormalMapDetail,i.uv*fineScale+_NormalMapDetail_ST.zw));
-  float2 full=(nm.xy*_NormalStrength+fine.xy*_DetailNormalMapScale)*keep;
+  float fineStrength=_DetailNormalMapScale;
+#ifdef GIN_STYLE
+  // r34: the detail normal map fades out towards the head seam (Neck Detail Fade, body material).
+  fineStrength*=ginNeckDetailKeep(i.uv);
+#endif
+  float2 full=(nm.xy*_NormalStrength+fine.xy*fineStrength)*keep;
 #ifdef GIN_STYLE
   // r29: the nipple area can drop the body's normal maps and take a normal map of its own; veins can stand out.
   full*=1-saturate(_NipNormalFade)*nipCover;

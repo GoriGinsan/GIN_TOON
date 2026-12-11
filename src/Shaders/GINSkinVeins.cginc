@@ -9,6 +9,29 @@ float _VeinAmount,_VeinCount,_VeinUneven,_VeinWidth,_VeinSoftness,_VeinBreakup,_
 float _VeinBreast,_VeinTorso,_VeinArm,_VeinHand,_VeinLeg,_VeinFoot,_BreastBlue,_BreastBlueSpread,_BreastBlueSize,_BreastBlueHeight;
 float _NipNormalFade,_NipSelfShadow,_NipSelfShadowSize,_NipSelfShadowLength,_NipSelfShadowSoftness,_NipNormalStrength,_NipNormalShading;
 float4 _NormalMapDetail_TexelSize,_NipSelfShadowColor;float _DetailNormalTiling;
+// r34 (2.5.0): the body's detail normal map fades out towards the head, so the seam between the body and the face does
+// not show as a line where the fine relief of the body stops (user request, 2026-12-11).
+float _NeckDetailFade,_NeckDetailFadeLength;
+// Distance in cm (standard body) from the head seam, i.e. the open edge at the top of the body mesh's neck. On the body
+// UV that edge is the line V .9959 from U .1198 to .1935 (front of the neck) and from .4084 to .4863 (back); the stock
+// body and all 36 uncensors found in the game have it at exactly this place. One UV unit counts as 108 cm (stock body:
+// within 0.5 cm rms of the true distance up to 5 cm from the seam). The front would fit 92 and the back 118, but one
+// common scale keeps the fade continuous across the UV cut at the sides of the neck (step at most .03 at 5 cm).
+// Nothing else of the body lies near that line in UV: within 10 cm of it there is only neck, nape and upper chest.
+// Beyond 8 cm the fade would reach the shoulders, where the arm's UV island begins and the fade would step: the
+// length is limited to 8 cm.
+float ginNeckSeamDistance(float2 uv){
+ float dv=max(.9959-uv.y,0);
+ float front=max(max(.1198-uv.x,uv.x-.1935),0),back=max(max(.4084-uv.x,uv.x-.4863),0);
+ return sqrt(min(front*front,back*back)+dv*dv)*108;
+}
+// Share of the detail normal map that is kept: 1 - Neck Detail Fade at the seam, rising smoothly to 1 at
+// Neck Detail Fade Length cm below it. Neck Detail Fade 0 (the default) leaves everything as before.
+float ginNeckDetailKeep(float2 uv){
+ if(_NeckDetailFade<=0)return 1;
+ float t=saturate(ginNeckSeamDistance(uv)/clamp(_NeckDetailFadeLength,.1,8));
+ return 1-saturate(_NeckDetailFade)*(1-t*t*(3-2*t));
+}
 // The vein map stores, per channel, the distance to the edge of the nearest vein: e = 4.5 - 6 * value [mm], negative
 // inside a vein. Red: main veins. Green: + branches. Blue: + twigs. Alpha: capillaries. Black = no vein anywhere.
 // The map is an ordinary picture file for MaterialEditor, so its colour channels arrive gamma-decoded; alpha does not.

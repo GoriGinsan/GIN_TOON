@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.5.0
+
+### Added
+
+- **Neck Detail Fade** on Skin and Skin Tess (body material): `NeckDetailFade` (0–1, default 0 = off) thins the body's detail normal map (`NormalMapDetail`) towards the seam under the head, so the fine skin grain no longer stops sharply where the face texture begins. `NeckDetailFadeLength` (0.5–8 cm, default 5) sets how far down the neck the fade reaches. The seam is found on the body UV; no texture or mesh data is needed.
+
+### Changed
+
+- **New bundled vein map** (`gin_vein_map`): a procedurally generated network with tapering trunks, uneven forks, veins that rejoin and left and right sides that are not mirrored. The breasts have a new layout, and no veins run up from the upper chest towards the neck. Cards with veins switched on show the new pattern.
+
+### Unchanged
+
+- With `NeckDetailFade` at 0 (the default) the picture is the same as in 2.4.0. No default value changed; the vein values and their defaults are the same.
+
+### Known limits
+
+- Neck Detail Fade: Direct3D 11. Leave it at 0 on the face material (there it would act on the face's own UV). Lengths are limited to 8 cm, where the shoulder's UV cut begins.
+- The new vein map has only a few thread veins, so `VeinCapillary` shows little.
+- Not yet tested: KKS, the main game and Maker, card save and reload, bodies other than the test character's (the neck seam's UV was checked on 37 body meshes from their data), frame rate.
+
 ## 2.4.0
 
 Includes the change of the unpublished 2.3.2 build.

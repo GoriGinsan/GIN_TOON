@@ -2,9 +2,9 @@
 
 Toon shader profiles for **Koikatsu (KK)** and **Koikatsu Sunshine (KKS)**, used through **MaterialEditor**.
 
-Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters. A MatCap layer, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. The skin profile adds scatter, sheen, fine skin texture, sweat, light through flesh, veins, nipple options and a depth-based AO shade. The Manko layer puts a high-resolution picture and a MatCap of its own on the genital area of the body, on a low-distortion unwrap for supported bodies. Three Tess profiles add tessellation with smoothing and displacement. Map and item profiles keep legacy lighting.
+Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters. A MatCap layer, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. The skin profile adds scatter, sheen, fine skin texture, sweat, light through flesh, veins, nipple options, a depth-based AO shade and a fade of the fine skin texture towards the head seam of the neck. The Manko layer puts a high-resolution picture and a MatCap of its own on the genital area of the body, on a low-distortion unwrap for supported bodies. Three Tess profiles add tessellation with smoothing and displacement. Map and item profiles keep legacy lighting.
 
-**Version 2.4.0.** No DLL is required.
+**Version 2.5.0.** No DLL is required.
 
 ## Download
 
@@ -140,11 +140,20 @@ The hidden part is gone in every pass (no outline, no shadow). It is a cut, so t
 
 **Detail normal** — `NormalMapDetail` has a bundled default texture (fine skin grain) and `DetailNormalTiling` (default 100). Setting the texture's own Scale in MaterialEditor overrides the tiling.
 
+**Neck Detail Fade** (body material, Skin and Skin Tess) — the fine skin grain of the body stops sharply where the head begins, which makes the seam between body texture and face texture hard to hide. These two values thin the body's detail normal map towards that seam.
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `NeckDetailFade` | 0 | how much of the detail normal map (`NormalMapDetail` × `DetailNormalMapScale`) is taken away at the head seam. 0 = off, 0.5 = half the grain left at the seam, 1 = none left |
+| `NeckDetailFadeLength` | 5 | how far down the neck, in cm on the standard body, the fade reaches; below that the grain is at full strength. 0.5–8 |
+
+The fade is smooth and only changes the detail normal map; `NormalMap`, veins, colour and AO stay as they are. The seam is found on the body UV (the neck opening is at the same place on the stock body and on the uncensors checked), so pose and body proportions do not matter. Set it on the body material and leave it at 0 on the face material. Lengths above 8 cm would reach the shoulders, where the body UV has a cut, so the length is limited to 8.
+
 **Nipple options** (body material) — `NipNormalFade` (the areola ignores the fine skin grain), `NipAlphaLow` / `NipAlphaHigh` (edge of the nipple layer), `NipFadeRadius` / `NipFadeWidth` (a round fade), `NipSelfShadow` / `NipSelfShadowSize` (towards 0 the nipple is lit like the breast around it; **above 1 the shadow of the nipple's tip is drawn**, see below), `NipNormalMap` / `NipNormalStrength` / `NipNormalShading` (a normal map of its own).
 
 **Nipple tip shadow** (body material, Skin and Skin Tess) — the tip of the nipple is too small for the scene's shadows, so from the front it is hard to see that it stands out. Raise `NipSelfShadow` above 1 (1.5 = half strength, 2 = full) and the shadow of the tip is drawn on the areola, on the side away from the scene light (downwards for a light from the front). `NipSelfShadowLength` sets how far it falls (0 = none), `NipSelfShadowSoftness` how soft its edge is, `NipSelfShadowColor` tints it (white = the toon shade colour only), `NipSelfShadowSize` how large a tip is looked for. It is measured in the camera's depth picture and needs a directional light with shadows. At 1 or below nothing changes.
 
-**Veins** (body material, all off by default) — a bundled vein map drives `VeinAmount`, `VeinCount`, `VeinUneven`, `VeinWidth`, `VeinSoftness`, `VeinBreakup`, `VeinColor`, `VeinRelief`, capillaries (`VeinCapillary`, `VeinCapillaryWidth`, `VeinCapillaryColor`), strength per body part (`VeinBreast`, `VeinTorso`, `VeinArm`, `VeinHand`, `VeinLeg`, `VeinFoot`) and the faint blue of breast skin (`BreastBlue`, `BreastBlueColor`, `BreastBlueSpread`, `BreastBlueSize`, `BreastBlueHeight`). `VeinMask` limits them (red = veins, green = capillaries, blue = breast blue). A natural starting point on fair skin: VeinAmount 0.35, VeinCount 0.45, VeinBreast 1.5, VeinCapillary 0.3, BreastBlue 0.5. Leave them at 0 on the face material.
+**Veins** (body material, all off by default) — a bundled vein map (new in 2.5.0: a procedurally generated network with tapering veins, uneven forks and a new layout on the breasts) drives `VeinAmount`, `VeinCount`, `VeinUneven`, `VeinWidth`, `VeinSoftness`, `VeinBreakup`, `VeinColor`, `VeinRelief`, capillaries (`VeinCapillary`, `VeinCapillaryWidth`, `VeinCapillaryColor`), strength per body part (`VeinBreast`, `VeinTorso`, `VeinArm`, `VeinHand`, `VeinLeg`, `VeinFoot`) and the faint blue of breast skin (`BreastBlue`, `BreastBlueColor`, `BreastBlueSpread`, `BreastBlueSize`, `BreastBlueHeight`). `VeinMask` limits them (red = veins, green = capillaries, blue = breast blue). A natural starting point on fair skin: VeinAmount 0.35, VeinCount 0.45, VeinBreast 1.5, VeinCapillary 0.3, BreastBlue 0.5. Leave them at 0 on the face material.
 
 **Skin overlay layers** — the game's own layers are shown in MaterialEditor: `overtex1` / `overcolor1` (body: nipple and areola picture and colour; face: lips), `overtex2` / `overcolor2` (body: pubic hair; face: blush), `overtex3` / `overcolor3` (body: a free third layer; face: eye shadow).
 
@@ -194,6 +203,8 @@ With no picture and MatCap strength 0 (the defaults) nothing changes. `rectangle
 
 ## Compatibility notes
 
+- **The vein map changed in 2.5.0.** A card with veins switched on (`VeinAmount` above 0) shows the new pattern; the vein values themselves and their defaults did not change. Cards without veins look the same.
+- **Neck Detail Fade** (new in 2.5.0) is part of the Direct3D 11 layer; it does nothing on Direct3D 9.
 - **The Manko layer** (new in 2.4.0) is compiled for Direct3D 11 only. Its unwrap mode reads the number of each vertex, so it needs the table made for exactly the body mesh in use.
 - **The Skin profile's default values changed in 2.2.0/2.3.0** (25 values: rounder and pinker shading at the edges, fine skin texture, a little gloss). MaterialEditor applies a profile's defaults when it sets the shader, so a card saved with 2.0.0 changes wherever it stored no value of its own. Values you set yourself are kept.
 - **`GIN/Toon Shader_Skin Tess` is back** as a new implementation (it was removed in 2.0.0). A material saved with the old profile finds a shader again, but its old Tess values may not apply.
@@ -208,6 +219,8 @@ With no picture and MatCap strength 0 (the defaults) nothing changes. `rectangle
 Tested in an isolated KK CharaStudio (Direct3D 11, hidden window) with character cards: all 15 profiles load and register. With the new options left alone the picture matches the previous build, apart from the new Skin defaults. Tessellation (divisions, smoothing, smoothing mask, displacement), AO Shade (bare and clothed) and the User Alpha Mask on face and item materials each change the picture as described; so did the MatCap presets, thickness, contact shadow, nipple options and veins in the builds that introduced them (2.1.0, 2.2.0).
 
 The Manko layer (2.4.0) was tested the same way on GIN Puffy, GIN Kupaa3 and SAC Kupaa: rectangle and unwrap mode, guide, fade, Replace, Tone, colour controls, MatCap with and without mask, Skin and Skin Tess; with the layer left alone the picture matches 2.3.1.
+
+2.5.0 was tested the same way: with `NeckDetailFade` at 0 the picture matches 2.4.0; the fade changes only the neck (Fade 0.5 / 1, Length 2 / 3 / 5 / 8, Skin and Skin Tess); on the face material it does nothing visible. The new vein map was checked on breasts, chest, arms, hands, legs, feet and back.
 
 **Not yet tested:** KKS, Direct3D 9 at run time, the main game and Maker, choosing profiles and editing values by hand in the MaterialEditor window followed by card save and reload, a Studio item on the Item / Item Tess profiles (they were tested on character materials), other body mods and male bodies, motion (grain, tessellation while the camera moves), and frame rate. Reports are welcome in [Issues](https://github.com/GoriGinsan/GIN_TOON/issues).
 

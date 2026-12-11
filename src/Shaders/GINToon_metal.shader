@@ -49,7 +49,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _Color2("Native Color 2",Color)=(1,1,1,1)
  _Color3("Native Color 3",Color)=(1,1,1,1)
  _UseColorMask("Use Color Mask",Range(0,1))=1
- _GINShaderRevision("GIN Shader Revision",Float)=23
+ _GINShaderRevision("GIN Shader Revision",Float)=24
  _Inflate("Thickness Offset mm",Range(-10,10))=0
  _InflateMask("Thickness Offset Mask R",2D)="white"{}
  _RoundShade("Round Shade",Range(0,1))=0
