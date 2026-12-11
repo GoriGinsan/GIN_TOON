@@ -57,7 +57,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _EyeShimmer("Highlight Shimmer",Range(0,1))=0
  _EyeShimmerSpeed("Highlight Shimmer Speed",Range(0,4))=1
  _EyeMatCap("Cornea Reflection",Range(0,1))=0
- _GINShaderRevision("GIN Shader Revision",Float)=24
+ _GINShaderRevision("GIN Shader Revision",Float)=25
  _RampStrength("Colored Ramp Strength",Range(0,1))=.65
  _StartColor("Light Border Color",Color)=(1,.956,.78,1) _EndColor("Shadow Border Color",Color)=(1,.86,.67,1)
  _SSSWidth("Transition Width",Range(.02,.8))=.3

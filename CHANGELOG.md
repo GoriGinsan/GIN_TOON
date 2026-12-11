@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.6.0
+
+### Added
+
+- **Neck Seam** on Skin and Skin Tess (face and body material): `NeckSeamBody` (body material) and `NeckSeamFace` (face material), 0–1, default 0 = off, make face and body look the same at the head seam and let each go back to its own look over `NeckSeamLength` (0.5–5 cm, default 2) on each side. Towards the seam the normal maps, vein relief, Detail Mask, round shade and light flatten fade out; the gloss goes to `NeckSeamGloss` (default 1), `ShadowChroma` to `NeckSeamShadowChroma` (default 1) and the skin colour to `NeckSeamColor` by its alpha (default 0). Set it on both materials with the same values.
+- **`VeinBreastUp` / `VeinBreastDown`** (0–2, default 1): vein strength on the breast above the areola, and on the sides of the breast and below the areola, on top of `VeinBreast`.
+
+### Unchanged
+
+- With the new values at their defaults the picture is the same as in 2.5.0. No default value changed. The bundled textures are the same as in 2.5.0.
+
+### Known limits
+
+- Neck Seam: Direct3D 11. Needs both the face and the body material; one side alone makes the seam stronger. The face side needs a head with the standard face UV (the neck opening at the bottom edge of the face UV; 122 of 290 face meshes checked). Lengths are limited to 5 cm. Only `ShadowChroma` is matched across the seam; other values that differ between face and body (scatter, ramp, shadow colour) are left to the materials.
+- Not yet tested: KKS, the main game and Maker, card save and reload, the Neck Seam face side on head mods other than the test character's, Studio scales other than 1, frame rate.
+
 ## 2.5.0
 
 ### Added

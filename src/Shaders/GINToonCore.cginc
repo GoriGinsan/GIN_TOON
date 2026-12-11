@@ -268,7 +268,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  uvStep=float2(abs(uvStep.x)<1e-7?1e-7:uvStep.x,abs(uvStep.y)<1e-7?1e-7:uvStep.y);
  float2 depthStep=float2(ddx(viewDepth),ddy(viewDepth));
  float2 depthPerUV=clamp(depthStep,-.05,.05)/uvStep;
- float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0,nipTip=0,areaCap=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
+ float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0,nipTip=0,areaCap=0,seamW=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
 #ifdef GIN_SKIN
  float2 uv=TRANSFORM_TEX(i.uv,_MainTex);ginSkinClip(i.uv);ginUserMask(i.uv);
 #elif defined(GIN_HITOMI)
@@ -300,6 +300,12 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  // Paint baked into the skin texture is far darker than skin: gloss added on top would turn ink grey.
  glossKeep=1-saturate(_PaintKeepColor)*smoothstep(.72,.38,ginLuma(ginToDisplay(t.rgb)));
  t.rgb=ginSkinOverlays(t.rgb,i.uv,overlayFlat,overlayMask);glossKeep*=1-overlayMask;
+#ifdef GIN_STYLE
+ // r35 Neck Seam: towards the head seam the colour goes to Neck Seam Color and the gloss to Neck Seam Gloss; the relief of
+ // the veins goes with the normal maps.
+ seamW=ginNeckSeamWeight(i.uv,ddx(i.world),ddy(i.world));veinRelief*=1-seamW;
+ t.rgb=lerp(t.rgb,_NeckSeamColor.rgb,saturate(_NeckSeamColor.a)*seamW);glossKeep*=lerp(1,saturate(_NeckSeamGloss),seamW);
+#endif
 #endif
 #ifdef GIN_HITOMI
  t.rgb=ginEyeIris(eye,t.rgb);
@@ -337,6 +343,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  float3 nSpec=n;
 #ifdef GIN_SKIN
  float4 detailMask=tex2D(_DetailMask,i.uv*_DetailMask_ST.xy+_DetailMask_ST.zw);
+ detailMask*=1-seamW;
 #endif
  if(_UseNormalMap>.5
 #ifdef GIN_SKIN
@@ -365,7 +372,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   // r34: the detail normal map fades out towards the head seam (Neck Detail Fade, body material).
   fineStrength*=ginNeckDetailKeep(i.uv);
 #endif
-  float2 full=(nm.xy*_NormalStrength+fine.xy*fineStrength)*keep;
+  float2 full=(nm.xy*_NormalStrength+fine.xy*fineStrength)*keep*(1-seamW);
 #ifdef GIN_STYLE
   // r29: the nipple area can drop the body's normal maps and take a normal map of its own; veins can stand out.
   full*=1-saturate(_NipNormalFade)*nipCover;
@@ -412,7 +419,8 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #ifdef GIN_STYLE
  // Light Height Flatten: the light is laid towards the horizon, which keeps shadows under the nose, lips
  // and chin small whatever the height of the scene light. Cast shadows still follow the real light.
- float3 level=float3(light.x,light.y*(1-saturate(_LightFlatten)),light.z);
+ // r35: at the head seam (Neck Seam) both sides take the light as it is.
+ float3 level=float3(light.x,light.y*(1-saturate(_LightFlatten)*(1-seamW)),light.z);
  if(dot(level,level)>1e-4)light=normalize(level);
 #endif
  float3 view=safeNormal(lerp(_WorldSpaceCameraPos-i.world,UNITY_MATRIX_V[2].xyz,unity_OrthoParams.w));
@@ -617,7 +625,11 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   lighting=ginLightTint(lc,unshaded);band=lit;
   // Shadowed albedo keeps its lightness but gains saturation, so shade reads as a deeper
   // colour instead of a grey veil.
-  float3 shadowBase=max(lerp(ginLuma(base).xxx,base,1+max(_ShadowChroma,0)),0);
+  float chroma=_ShadowChroma;
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+  chroma=lerp(chroma,_NeckSeamShadowChroma,seamW);
+#endif
+  float3 shadowBase=max(lerp(ginLuma(base).xxx,base,1+max(chroma,0)),0);
   result=lerp(shadowBase,base,lit)*gtone*lighting*_LitBrightness;
  }else{
   float3 tone=lerp(legacyTone,float3(1,1,1),unshaded);
@@ -627,7 +639,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  float capVariance=dot(ddx(n),ddx(n))+dot(ddy(n),ddy(n));
  // Round Shade: the colour deepens as the surface turns away from the viewer, independent of the light, so
  // limbs, the bust and loose cloth read as round, thick volumes even inside a flat lit or flat shadow area.
- if(_RoundShade>.0001)result*=lerp(float3(1,1,1),_RoundShadeColor.rgb,pow(1-saturate(abs(dot(n,view))),max(_RoundShadePower,.1))*saturate(_RoundShade)*(1-saturate(unshaded)));
+ if(_RoundShade>.0001)result*=lerp(float3(1,1,1),_RoundShadeColor.rgb,pow(1-saturate(abs(dot(n,view))),max(_RoundShadePower,.1))*saturate(_RoundShade)*(1-saturate(unshaded))*(1-seamW));
  // Contact Shadow: its own colour, a little lighter inside shade (skin shade is pale, so it must stay visible there).
  if(contact>.0001)result*=lerp(float3(1,1,1),_ContactShadowColor.rgb,contact*lerp(.6,1,band));
 #ifdef GIN_SKIN

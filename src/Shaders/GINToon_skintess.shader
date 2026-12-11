@@ -75,7 +75,7 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _SkinWetGloss("Wet Gloss",Range(0,2))=1
  _SkinSky("Skin Sky Reflection",Range(0,1))=.5
  _SkinWetDepth("Wet Skin Colour Depth",Range(0,1))=.5
- _GINShaderRevision("GIN Shader Revision",Float)=24
+ _GINShaderRevision("GIN Shader Revision",Float)=25
  _Tessellation("Tessellation 0 Off 1 On",Range(0,1))=1
  _TessEdgeLength("Tess Edge Length pixels (smaller is finer)",Range(2,100))=12
  _TessMin("Tess Minimum Divisions",Range(1,20))=1
@@ -118,6 +118,12 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _MankoMatCapNormal("Manko MatCap Follows Normal Map",Range(0,1))=1
  _NeckDetailFade("Neck Detail Fade (alpha of the detail normal taken away at the head seam)",Range(0,1))=0
  _NeckDetailFadeLength("Neck Detail Fade Length cm (from the head seam down the neck)",Range(.5,8))=5
+ _NeckSeamBody("Neck Seam Body (body material: the same as the face at the head seam)",Range(0,1))=0
+ _NeckSeamFace("Neck Seam Face (face material, heads with the standard face UV)",Range(0,1))=0
+ _NeckSeamLength("Neck Seam Length cm (on each side of the seam)",Range(.5,5))=2
+ _NeckSeamGloss("Neck Seam Gloss (gloss, rim and sheen left at the seam)",Range(0,1))=1
+ _NeckSeamShadowChroma("Neck Seam Shadow Chroma (Shadow Saturation at the seam; keep it the same on face and body)",Range(0,1))=1
+ _NeckSeamColor("Neck Seam Color (alpha: how much the skin takes it at the seam)",Color)=(1,1,1,0)
  _DetailNormalTiling("Detail Normal Tiling (small tile texture at Scale 1)",Range(1,400))=100
  _NipNormalFade("Nip Area Ignores Body Normal Maps",Range(0,1))=0
  _NipAlphaLow("Nip Edge Alpha Cut",Range(0,1))=0
@@ -146,6 +152,8 @@ _MainTex("Base Color",2D)="white"{} _BaseTint("Tint",Color)=(1,1,1,1)
  _VeinCapillaryWidth("Capillary Width mm",Range(-.3,1))=0
  _VeinCapillaryColor("Capillary Color",Color)=(.9,.56,.6,1)
  _VeinBreast("Veins On Breast",Range(0,2))=1
+ _VeinBreastUp("Veins On Breast Above The Areola",Range(0,2))=1
+ _VeinBreastDown("Veins On Breast Sides And Below The Areola",Range(0,2))=1
  _VeinTorso("Veins On Torso",Range(0,2))=1
  _VeinArm("Veins On Arm",Range(0,2))=1
  _VeinHand("Veins On Hand",Range(0,2))=1
