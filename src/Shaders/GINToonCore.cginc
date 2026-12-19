@@ -197,6 +197,8 @@ float3 decodeNormal(float4 p){
 #include "GINStyle.cginc"
 #ifdef GIN_SKIN
 #include "GINSkinVeins.cginc"
+#include "GINSkinHip.cginc"
+#include "GINSkinShade.cginc"
 #ifndef GIN_FORWARD_ADD
 #include "GINSkinAO.cginc"
 #endif
@@ -268,7 +270,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  uvStep=float2(abs(uvStep.x)<1e-7?1e-7:uvStep.x,abs(uvStep.y)<1e-7?1e-7:uvStep.y);
  float2 depthStep=float2(ddx(viewDepth),ddy(viewDepth));
  float2 depthPerUV=clamp(depthStep,-.05,.05)/uvStep;
- float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0,nipTip=0,areaCap=0,seamW=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;
+ float nipGloss=0,overlayMask=0,glossKeep=1,contact=0,nipCover=0,nipTip=0,areaCap=0,seamW=0;float3 overlayFlat=0;float2 nipCoord=0,veinRelief=0;float4 hip=0;float hipArea=0;
 #ifdef GIN_SKIN
  float2 uv=TRANSFORM_TEX(i.uv,_MainTex);ginSkinClip(i.uv);ginUserMask(i.uv);
 #elif defined(GIN_HITOMI)
@@ -299,12 +301,19 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  float2 nipDx=ddx(nipCoord),nipDy=ddy(nipCoord);
  // Paint baked into the skin texture is far darker than skin: gloss added on top would turn ink grey.
  glossKeep=1-saturate(_PaintKeepColor)*smoothstep(.72,.38,ginLuma(ginToDisplay(t.rgb)));
+#ifdef GIN_STYLE
+ // r39 nail colour (alpha: how much); the paint layers stay above it.
+ {float2 nails=ginNails(i.uv);t.rgb=lerp(t.rgb,_NailColor.rgb,nails.x*saturate(_NailColor.a));t.rgb=lerp(t.rgb,_NailToeColor.rgb,nails.y*saturate(_NailToeColor.a));}
+#endif
  t.rgb=ginSkinOverlays(t.rgb,i.uv,overlayFlat,overlayMask);glossKeep*=1-overlayMask;
 #ifdef GIN_STYLE
  // r35 Neck Seam: towards the head seam the colour goes to Neck Seam Color and the gloss to Neck Seam Gloss; the relief of
  // the veins goes with the normal maps.
  seamW=ginNeckSeamWeight(i.uv,ddx(i.world),ddy(i.world));veinRelief*=1-seamW;
  t.rgb=lerp(t.rgb,_NeckSeamColor.rgb,saturate(_NeckSeamColor.a)*seamW);glossKeep*=lerp(1,saturate(_NeckSeamGloss),seamW);
+ // r37 Hip Reject: from the crotch to the buttocks, the share of the light through flesh (x), of the shade (y), of the round
+ // shade (z) and of the rim and sheen (w) that is refused. r39: hipArea is the area itself, for the Hip shade steps.
+ hip=ginHipReject(i.uv,_HipShadeSteps,hipArea);
 #endif
 #endif
 #ifdef GIN_HITOMI
@@ -614,15 +623,37 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #endif
  // Derivatives are taken before any material-dependent branch.
  float hw=fwidth(hGeo);
- float3 legacyTone=coloredRamp(h);
+ // r38 Hip Reject Shadow: no cast shadow, and never deeper than the middle of the light border. Lit skin keeps its value.
+ float hOpen=lerp(h,max(h,max(hGeo,_ShadowThreshold)),hip.y);
+ float3 legacyTone=coloredRamp(hOpen);
  float genshin=step(.5,_GenshinLighting);
  float3 result;
- float lit=band;
+ // litTone: lit for the colour of the skin; on the Hip Reject area the light makes no shade. The highlights, the sheen and the
+ // MatCap keep lit / band, so no gloss appears inside a shadow that was taken away.
+ float lit=band,litTone=lerp(band,1,hip.y);
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+ // r39 shade steps (GINSkinShade.cginc): the set of the whole skin, then the set of the Hip area over it.
+ float4 steps=ginShadeSteps(hGeo,hw,cast,_Shade1stColor,_Shade1stStep,_Shade1stFeather,_Shade2ndColor,_Shade2ndStep,_Shade2ndFeather);
+ float stepMix=saturate(_ShadeSteps),hipMix=saturate(_HipShadeSteps)*hipArea;
+ steps=lerp(steps,ginShadeSteps(hGeo,hw,cast,_HipShade1stColor,_HipShade1stStep,_HipShade1stFeather,_HipShade2ndColor,_HipShade2ndStep,_HipShade2ndFeather),
+  hipMix/max(stepMix+hipMix-stepMix*hipMix,.0001));
+ stepMix=stepMix+hipMix-stepMix*hipMix;
+ steps.rgb=lerp(steps.rgb,float3(1,1,1),max(hip.y,saturate(unshaded)));steps.a=lerp(steps.a,1,saturate(unshaded));
+#endif
  // Flattened: both sides are arithmetic only, and D3D9 may not sink fwidth() into a branch.
  UNITY_FLATTEN if(genshin>.5){
   base=ginDecodeAlbedo(base);
   float3 gtone=ginGenshinTone(hGeo,hw,unshaded,cast,n.y*.5+.5,lit);
-  lighting=ginLightTint(lc,unshaded);band=lit;
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+  // r38 Hip Reject Shadow: shade goes to the tone this very place has when the light reaches it (the lit side of the
+  // same curve, Form Shade included), not to white. Skin that is lit already has that tone and does not change.
+  float litOpen;gtone=lerp(gtone,ginGenshinTone(hGeo,hw,1,1,n.y*.5+.5,litOpen),hip.y);
+#endif
+  lighting=ginLightTint(lc,unshaded);
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+  float litUsual=lit;lit=lerp(lit,steps.a,stepMix);
+#endif
+  band=lit;
   // Shadowed albedo keeps its lightness but gains saturation, so shade reads as a deeper
   // colour instead of a grey veil.
   float chroma=_ShadowChroma;
@@ -630,18 +661,27 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
   chroma=lerp(chroma,_NeckSeamShadowChroma,seamW);
 #endif
   float3 shadowBase=max(lerp(ginLuma(base).xxx,base,1+max(chroma,0)),0);
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+  litTone=lerp(lit,1,hip.y);
+  result=lerp(lerp(shadowBase,base,lerp(litUsual,1,hip.y))*gtone,base*steps.rgb,stepMix)*lighting*_LitBrightness;
+#else
+  litTone=lit;
   result=lerp(shadowBase,base,lit)*gtone*lighting*_LitBrightness;
+#endif
  }else{
   float3 tone=lerp(legacyTone,float3(1,1,1),unshaded);
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+  tone=lerp(tone,steps.rgb,stepMix);lit=band=lerp(band,steps.a,stepMix);litTone=lerp(lit,1,hip.y);
+#endif
   result=base*tone*lighting*_Brightness;
  }
 #ifdef GIN_STYLE
  float capVariance=dot(ddx(n),ddx(n))+dot(ddy(n),ddy(n));
  // Round Shade: the colour deepens as the surface turns away from the viewer, independent of the light, so
  // limbs, the bust and loose cloth read as round, thick volumes even inside a flat lit or flat shadow area.
- if(_RoundShade>.0001)result*=lerp(float3(1,1,1),_RoundShadeColor.rgb,pow(1-saturate(abs(dot(n,view))),max(_RoundShadePower,.1))*saturate(_RoundShade)*(1-saturate(unshaded))*(1-seamW));
+ if(_RoundShade>.0001)result*=lerp(float3(1,1,1),_RoundShadeColor.rgb,pow(1-saturate(abs(dot(n,view))),max(_RoundShadePower,.1))*saturate(_RoundShade)*(1-saturate(unshaded))*(1-seamW)*(1-hip.z));
  // Contact Shadow: its own colour, a little lighter inside shade (skin shade is pale, so it must stay visible there).
- if(contact>.0001)result*=lerp(float3(1,1,1),_ContactShadowColor.rgb,contact*lerp(.6,1,band));
+ if(contact>.0001)result*=lerp(float3(1,1,1),_ContactShadowColor.rgb,contact*(1-hip.y)*lerp(.6,1,band));
 #ifdef GIN_SKIN
  // r31: the drawn shadow of the nipple's tip takes a colour of its own on top of the shade, so it also shows
  // where the breast is in shade already.
@@ -650,10 +690,9 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #if defined(GIN_SKIN) && !defined(GIN_FORWARD_ADD)
  // r30 AO Shade: its own colour, a little lighter inside shade, like the contact shadow.
  if(_AOShade>.0001){
+  // r40: the smooth vertex normal goes in (the polygon normal made every polygon a shade of its own).
   float3 seen=mul((float3x3)UNITY_MATRIX_V,facing<0?-geometric:geometric);
-  float3 face=cross(dx,dy);face=mul((float3x3)UNITY_MATRIX_V,dot(face,view)<0?-face:face);
-  face=dot(face,face)>1e-24?normalize(face):seen;
-  float closed=ginAOShade(screenUV,viewDepth,float3(face.xy,-face.z))*(1-saturate(unshaded));
+  float closed=ginAOShade(screenUV,viewDepth,float3(seen.xy,-seen.z))*(1-saturate(unshaded));
   result*=lerp(float3(1,1,1),_AOShadeColor.rgb,closed*saturate(_AOShade)*lerp(.7,1,band));
  }
 #endif
@@ -693,12 +732,12 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  }
 
  if(_CinematicLighting>.0001&&genshin<.5){
-  float shadow=lerp(1,atten,saturate(_ReceiveShadows)*(1-step(.5,_UseCustomLight)));
+  float shadow=lerp(lerp(1,atten,saturate(_ReceiveShadows)*(1-step(.5,_UseCustomLight))),1,hip.y);
   float ambient=saturate(_Ambient),occlusion=lerp(1,ao,saturate(_AOStrength));
   float3 indirect=base*(1-saturate(metal))*_CinematicAmbientColor.rgb*ambient*occlusion;
   float3 direct=ginCinematicDirect(base,n,light,view,rough,metal,spec,lighting,shadow)*(1-ambient);
   float3 cinematic=(indirect+direct)*_Brightness;
-  cinematic*=lerp(float3(1,1,1),coloredRamp(h),saturate(_CinematicRampMix));
+  cinematic*=lerp(float3(1,1,1),coloredRamp(hOpen),saturate(_CinematicRampMix));
   if(_CinematicEnvironment>.0001){
    float nv=saturate(abs(dot(n,view))),r=clamp(rough,.10,.98);
    float3 f0=lerp(float3(.04,.04,.04),saturate(base),saturate(metal));
@@ -711,15 +750,47 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  }
  float fresnel=pow(1-saturate(abs(dot(n,view))),4);
  float rimEdge=1-saturate(abs(dot(n,view))),rimW=fwidth(rimEdge);
+#if defined(GIN_SKIN) && defined(GIN_STYLE)
+ // Rim Fold Fix. The rim, the sheen and the light through flesh take every surface seen at a grazing angle for the edge
+ // of a limb. With the legs folded up, the wall of the crease between pubis and thigh is such a surface, a few cm wide
+ // on the screen, and they draw a wide band on it. At the real edge of a limb whatever lies beyond the edge is far
+ // behind; beyond the wall of a crease the skin goes on at about the same depth. The depth buffer tells them apart:
+ // 0.6 and 1.4 cm from the point towards the side the surface turns to, how far behind is the scene (counted up to
+ // Rim Fold Depth)? The edge value stays where the mean of the two is 0.6 of that depth or more and goes to nothing
+ // below 0.15. Where a thigh leaves the body the answer changes from one pixel to the next, so the question is asked
+ // at five places along the edge (1.2 cm to either side) and the answers are averaged: the band fades out over a
+ // couple of cm instead of ending in a cut. Skin pressed against skin (thighs together, an arm on the body,
+ // neighbouring fingers) loses its rim the same way.
+ if(_GRimFoldFix>.0001){
+  float2 foldDir=mul((float3x3)UNITY_MATRIX_V,geometric).xy;float foldLen=length(foldDir);
+  float2 foldUnit=abs(float2(UNITY_MATRIX_P[0][0],UNITY_MATRIX_P[1][1]))*.5/lerp(max(viewDepth,.01),1,unity_OrthoParams.w);
+  foldDir/=max(foldLen,1e-4);float2 foldOut=foldDir*foldUnit,foldAlong=float2(-foldDir.y,foldDir.x)*foldUnit;
+  float foldReach=max(_GRimFoldDepth,.1)*.01,foldReal=0,foldOwn=viewDepth;
+  UNITY_UNROLL for(int foldK=-2;foldK<=2;foldK++){
+   float2 foldAt=screenUV+foldAlong*(.006*foldK);
+   float foldHere=depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,float4(foldAt,0,0)));
+   if(foldK==0)foldOwn=foldHere;
+   // A place along the edge that is no longer on this surface (the reads there start from another depth) asks from the point's own depth.
+   foldHere=abs(foldHere-viewDepth)<.01+viewDepth*.01?foldHere:viewDepth;
+   float foldBehind=clamp(depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,float4(foldAt+foldOut*.006,0,0)))-foldHere,0,foldReach)
+                   +clamp(depthEye(SAMPLE_DEPTH_TEXTURE_LOD(_CameraDepthTexture,float4(foldAt+foldOut*.014,0,0)))-foldHere,0,foldReach);
+   foldReal+=smoothstep(.15,.6,foldBehind/(2*foldReach));
+  }
+  float2 foldEnd=screenUV+foldOut*.014;
+  // Only where the reads mean something: on the screen, the point itself in the depth buffer, a direction to go.
+  float foldValid=step(0,min(min(foldEnd.x,foldEnd.y),1-max(foldEnd.x,foldEnd.y)))*step(abs(foldOwn-viewDepth),.004+viewDepth*.01)*smoothstep(.2,.4,foldLen);
+  rimEdge*=lerp(1,foldReal*.2,saturate(_GRimFoldFix)*foldValid);
+ }
+#endif
  if(genshin>.5){
-  if(_GRimStrength>.0001)result+=ginGenshinRim(rimEdge,rimW,dot(n,light))*_GRimStrength*_GRimColor.rgb*(base+.04)*lighting*glossKeep;
+  if(_GRimStrength>.0001)result+=ginGenshinRim(rimEdge,rimW,dot(n,light))*_GRimStrength*_GRimColor.rgb*(base+.04)*lighting*glossKeep*(1-hip.w);
 #ifdef GIN_SKIN
   // Soft grazing-angle sheen (the pale bloom of fine skin texture): wide falloff, no edge,
   // dimmer inside shadow so it never reads as a light source of its own.
-  if(_SheenStrength>.0001)result+=_SheenColor.rgb*pow(rimEdge,max(_SheenPower,.1))*_SheenStrength*lerp(.45,1,lit)*lighting*glossKeep;
+  if(_SheenStrength>.0001)result+=_SheenColor.rgb*pow(rimEdge,max(_SheenPower,.1))*_SheenStrength*lerp(.45,1,lit)*lighting*glossKeep*(1-hip.w);
 #endif
  }else{
- if(_RimStrength>.0001)result+=_RimColor.rgb*pow(1-saturate(abs(dot(n,view))),max(.1,_RimPower))*_RimStrength;
+ if(_RimStrength>.0001)result+=_RimColor.rgb*pow(1-saturate(abs(dot(n,view))),max(.1,_RimPower))*_RimStrength*(1-hip.w);
  if(_DepthRimStrength>.0001){
   float eyeDepth=-mul(UNITY_MATRIX_V,float4(i.world,1)).z;
   float2 suv=i.screen.xy/i.screen.w,off=mul((float3x3)UNITY_MATRIX_V,n).xy/max(float2(1,1),_ScreenParams.xy)*_DepthRimWidth;
@@ -760,7 +831,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
  // having light added: lit toon skin is close to white already, and added light would only bleach it.
  if(_FleshGlow>.0001){
   float through=saturate(dot(view,-light)*.5+.5);
-  float glow=saturate(pow(rimEdge,lerp(1.2,7,saturate(_FleshThickness)))*(.3+.7*through*through)*_FleshGlow)*glossKeep;
+  float glow=saturate(pow(rimEdge,lerp(1.2,7,saturate(_FleshThickness)))*(.3+.7*through*through)*_FleshGlow)*glossKeep*(1-hip.x);
   result=lerp(result,base*_FleshGlowColor.rgb*1.6*lighting,glow);
  }
 #else
@@ -779,7 +850,7 @@ fixed4 frag(v2f i,fixed facing:VFACE):SV_Target {
 #endif
 #ifdef GIN_SKIN
  // Skin overlays with Keep Color: the painted colour, darkened only by the shadow tint.
- result=result*(1-overlayMask)+overlayFlat*lerp(_ShadowTint.rgb,float3(1,1,1),lit)*lighting;
+ result=result*(1-overlayMask)+overlayFlat*lerp(_ShadowTint.rgb,float3(1,1,1),litTone)*lighting;
 #endif
 #if defined(GIN_SKIN) && defined(GIN_STYLE)
  if(_MankoGuide>.5)result=ginAreaGuide(result,area,areaPx);

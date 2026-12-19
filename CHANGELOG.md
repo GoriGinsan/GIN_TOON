@@ -1,5 +1,116 @@
 # Changelog
 
+## 2.10.0
+
+Includes the changes of the unpublished 2.7.0, 2.8.0, 2.8.1, 2.9.0 and 2.9.1 builds.
+
+### Added
+
+- **Shade Steps** on Skin and Skin Tess: two shade colours with step and feather (`ShadeSteps`, `Shade1stColor` / `Step` / `Feather`, `Shade2ndColor` / `Step` / `Feather`), and a set of its own for the hip area (`HipShadeSteps`, `HipShade1st*`, `HipShade2nd*`).
+- **Hip Reject** (body material): the area from the crotch to the buttocks refuses light through flesh (`HipRejectFlesh`), the shade made by the light (`HipRejectShadow`, never lightens lit skin), Round Shade (`HipRejectRound`), and rim light and sheen (`HipRejectRim`). `HipRejectRange` sets the size of the area.
+- **Nail colours** (body material): `NailColor` and `NailToeColor`; the alpha sets the amount, 0 by default.
+- **Rim Fold Fix** (body material): `GRimFoldFix` (default 0) keeps rim light, sheen and flesh light off the walls of a skin crease, for example with folded legs; `GRimFoldDepth` (cm, default 4).
+
+### Changed
+
+- **64 default values of Skin and Skin Tess**, and 12 new options that start with values of their own (table below). A card or scene changes wherever it stored no value of its own; values you set yourself are kept. No default of another profile changed.
+- **AO Shade no longer shows the polygons of the mesh.** It measures how far the scene closes in over each point instead of judging every depth read against the polygon. Same properties.
+- The `rectangle/` guides of `GIN_Toon_Manko_Guides.zip` are drawn for the old default rectangle: set `MankoY` 0.552, `MankoWidth` 0.09 and `MankoHeight` 0.18 to use them. Unwrap mode does not use these three values.
+
+### Unchanged
+
+- The bundled textures are the same as in 2.5.0, the guide pack the same as in 2.4.0.
+
+### Known limits
+
+- Hip Reject and the nail colours need a body that keeps the game's body UV. Shading painted into the body texture stays.
+- Shade Steps are not used by Cinematic Lighting.
+- Rim Fold Fix: skin pressed against skin (between the fingers, under the breasts, the armpit) loses its rim as well.
+- Face and body share one set of defaults; they are tuned on the body.
+- Direct3D 11 for everything new.
+- Not yet tested: the new options one by one on a character (except Rim Fold Fix and AO Shade), the new defaults on other characters, KKS, the main game and Maker, card save and reload, frame rate.
+
+### Old and new default values (Skin, Skin Tess)
+
+| Property | 2.6.0 | 2.10.0 |
+| --- | --- | --- |
+| `Cutoff` | the game's own | 0 |
+| `Specular` | 0.4766 | 0.15 |
+| `NormalStrength` | 1 | 2 |
+| `AOShade` | 0 | 0.55 |
+| `AOShadeDistance` | 6 | 5 |
+| `AOShadeBlur` | 0.6 | 1 |
+| `MankoStrength` | 1 | 0.7 |
+| `MankoY` | 0.552 | 0.5577 |
+| `MankoWidth` | 0.09 | 0.0435 |
+| `MankoHeight` | 0.18 | 0.095 |
+| `MankoFade` | 0.3 | 0.466 |
+| `MankoBlend` | 0 | 0.58 |
+| `MankoHue` | 0 | 0.06 |
+| `MankoBrightness` | 1 | 1.15 |
+| `MankoMatCapBlend` | 0 | 1.13 |
+| `NeckDetailFade` | 0 | 0.85 |
+| `NeckSeamBody` | 0 | 0.91 |
+| `NeckSeamFace` | 0 | 0.91 |
+| `NeckSeamLength` | 2 | 3.7 |
+| `NeckSeamGloss` | 1 | 0 |
+| `NeckSeamShadowChroma` | 1 | 0.72 |
+| `HipRejectFlesh` | new | 0.8 |
+| `HipRejectShadow` | new | 1 |
+| `HipRejectRound` | new | 0.01 |
+| `HipRejectRange` | new | 20 |
+| `ShadeSteps` | new | 0.5 |
+| `Shade1stFeather` | new | 0.5 |
+| `Shade2ndStep` | new | 0.5 |
+| `Shade2ndFeather` | new | 0.5 |
+| `HipShadeSteps` | new | 0.6 |
+| `HipShade1stFeather` | new | 0.5 |
+| `HipShade2ndStep` | new | 0.5 |
+| `HipShade2ndFeather` | new | 0.5 |
+| `NipNormalFade` | 0 | 1 |
+| `NipFadeRadius` | 2 | 1 |
+| `NipFadeWidth` | 0.3 | 0.27 |
+| `NipSelfShadow` | 1 | 1.5 |
+| `NipSelfShadowSize` | 1 | 2 |
+| `NipSelfShadowLength` | 1 | 1.33 |
+| `NipSelfShadowSoftness` | 0.4 | 0.78 |
+| `NipSelfShadowColor` | 0.9, 0.74, 0.76, 1 | 1, 1, 1, 1 |
+| `NipNormalStrength` | 1 | 3 |
+| `VeinAmount` | 0 | 0.083 |
+| `VeinUneven` | 0.5 | 1 |
+| `VeinSoftness` | 1 | 3 |
+| `VeinBreakup` | 0.35 | 0.147 |
+| `VeinColor` | 0.42, 0.6, 0.74, 1 | 0.5147, 0.7266, 0.8914, 1 |
+| `VeinRelief` | 0 | 0.33 |
+| `VeinCapillary` | 0 | 0.1 |
+| `VeinBreast` | 1 | 0.45 |
+| `VeinBreastUp` | 1 | 0.53 |
+| `VeinBreastDown` | 1 | 1.1 |
+| `VeinTorso` | 1 | 0.27 |
+| `VeinArm` | 1 | 0.185 |
+| `VeinHand` | 1 | 0.23 |
+| `VeinLeg` | 1 | 0.2 |
+| `VeinFoot` | 1 | 0.8 |
+| `LightFlatten` | 0 | 0.01 |
+| `FleshGlowColor` | 1, 0.32, 0.22, 1 | 0.5193, 0.5193, 0.5193, 1 |
+| `SpecularColor` | the game's own | 0.6714, 0.7888, 1, 1 |
+| `SpecularSize` | 0.4704 | 0.15 |
+| `ShadowEdge` | 0.36 | 0.3 |
+| `TerminatorColor` | 1, 0.81, 0.81, 1 | 0.502, 0.502, 0.502, 1 |
+| `GRimColor` | 1, 0.95, 0.95, 1 | 0, 0, 0, 1 |
+| `ShadowBlur` | 1.14 | 6 |
+| `ScatterWidth` | 0.25 | 0.3 |
+| `ShadowChroma` | 1 | 0.5 |
+| `NormalStretchFade` | 1 | 0 |
+| `DetailSpecular` | 0.4639 | 0.46 |
+| `SkinOverlayKeepColor1` | 0 | 0.6 |
+| `PaintKeepColor` | 0 | 0.62 |
+| `SkinGloss` | 0.1018 | 0.25 |
+| `SkinGlossSmoothness` | 1 | 0.78 |
+| `SkinMicro` | 0 | 0.015 |
+| `SkinDropletSize` | 1.5 | 0.5 |
+| `SkinWetDepth` | 0.5 | 0 |
+
 ## 2.6.0
 
 ### Added

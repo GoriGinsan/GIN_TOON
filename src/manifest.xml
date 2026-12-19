@@ -21,14 +21,14 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
 <manifest schema-ver="1">
   <guid>local.kkworkshop.0a52b20541f5.gin-toon-shaders</guid>
   <name>GIN Toon Shaders</name>
-  <version>2.6.0</version>
+  <version>2.10.0</version>
   <author>GIN</author>
-  <description>GIN toon shader profiles. Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters (Day / MOD_A / Night / between Day and MOD_A). A MatCap layer with built-in pictures, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. Skin adds scatter, sheen, fine skin texture, sweat, light through flesh, veins and capillaries (a procedurally generated vein map, its own strength above and below the areola), a faint blue of the breast, options for the nipple area, a depth-based AO shade and a Manko layer (a high-resolution picture and MatCap on the genital area of the body) a fade of the detail normal map towards the head seam of the neck and a neck seam blend that makes face and body the same where they meet; skin and item take a user alpha mask; clothes add inner-side colour and fabric fuzz; the iris profile adds depth, eyelid shadow and light effects; alpha adds sheer fabric. Skin Tess, Clothes Tess and Item Tess add screen-adaptive tessellation with smoothing and displacement (Direct3D 11). Map and item profiles keep legacy lighting. No AI training and no AI-assisted extraction or reuse: see NOTICE.txt.</description>
+  <description>GIN toon shader profiles. Character profiles use Genshin-style lighting with soft, stable cast shadows and adjustable compensation for the Studio colour filters (Day / MOD_A / Night / between Day and MOD_A). A MatCap layer with built-in pictures, thickness offset, round shade and contact shadow are available on skin, clothes, hair and item profiles. Skin adds scatter, sheen, fine skin texture, sweat, light through flesh, veins and capillaries (a procedurally generated vein map, its own strength above and below the areola), a faint blue of the breast, options for the nipple area, a depth-based AO shade and a Manko layer (a high-resolution picture and MatCap on the genital area of the body) a fade of the detail normal map towards the head seam of the neck and a neck seam blend that makes face and body the same where they meet, a rim fold fix that keeps rim, sheen and flesh light off skin stretched flat in a crease, and a hip reject that keeps flesh light and the shadows of the light off the area from the crotch to the buttocks, two shade colours with step and feather for the whole skin and for that area, and nail colours; skin and item take a user alpha mask; clothes add inner-side colour and fabric fuzz; the iris profile adds depth, eyelid shadow and light effects; alpha adds sheer fabric. Skin Tess, Clothes Tess and Item Tess add screen-adaptive tessellation with smoothing and displacement (Direct3D 11). Map and item profiles keep legacy lighting. No AI training and no AI-assisted extraction or reuse: see NOTICE.txt.</description>
   <license>All rights reserved. No AI training, no AI-assisted decompiling / extraction / reuse, no redistribution without the author's permission. See NOTICE.txt.</license>
   <game>Koikatsu</game>
   <game>Koikatsu Sunshine</game>
   <MaterialEditor>
-    <Shader Name="GIN/Toon Shader_Add" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_add" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Add" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_add" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -179,7 +179,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_alpha" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_alpha" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_alpha" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_alpha" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -368,7 +368,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_base" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_base" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -550,7 +550,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Clothes" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_clothes" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Clothes" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_clothes" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -732,7 +732,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Hair" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_hair" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Hair" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_hair" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -910,7 +910,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_HairAdd" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_hairadd" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_HairAdd" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_hairadd" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -1060,7 +1060,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Hitomi" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_hitomi" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Hitomi" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_hitomi" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -1228,7 +1228,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="EyeMatCap" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="EyeLidShadowColor" Type="Color" DefaultValue="0.42,0.38,0.6,1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Item" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_item" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Item" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_item" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -1413,7 +1413,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Metal" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_metal" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Metal" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_metal" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -1595,12 +1595,12 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Skin" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_skin" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Skin" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_skin" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="Cutoff" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" Hidden="true" DefaultValue="0" />
       <Property Name="ShadowColor" Type="Color" DefaultValue="1,0.9,0.9,1" Hidden="true" />
       <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" DefaultValue="0.5" />
@@ -1608,13 +1608,13 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
       <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="Specular" Type="Float" Range="0,1" DefaultValue="0.4766" />
+      <Property Name="Specular" Type="Float" Range="0,1" DefaultValue="0.15" />
       <Property Name="EmissionMap" Type="Texture" />
       <Property Name="EmissionColor" Type="Color" />
       <Property Name="EmissionStrength" Type="Float" Range="0,3" />
       <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="BumpMap" Type="Texture" Hidden="true" />
-      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" DefaultValue="2" />
       <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
       <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="TerrainSplat" Type="Float" Hidden="true" />
@@ -1655,79 +1655,102 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="EyeThroughDepthMax" Type="Float" Range=".001,.3" Hidden="true" />
       <Property Name="IrisMaskFromColor" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="GINShaderRevision" Type="Float" Hidden="true" />
-      <Property Name="AOShade" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="AOShadeDistance" Type="Float" Range=".5,30" DefaultValue="6" />
-      <Property Name="AOShadeBlur" Type="Float" Range="0,1" DefaultValue="0.6" />
+      <Property Name="AOShade" Type="Float" Range="0,1" DefaultValue="0.55" />
+      <Property Name="AOShadeDistance" Type="Float" Range=".5,30" DefaultValue="5" />
+      <Property Name="AOShadeBlur" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="AOShadeColor" Type="Color" DefaultValue=".87,.66,.68,1" />
       <Property Name="UserAlphaMask" Type="Texture" />
       <Property Name="UserAlphaMaskCutoff" Type="Float" Range="0,1" DefaultValue="0.5" />
       <Property Name="UserAlphaMaskInvert" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="MankoTex" Type="Texture" />
-      <Property Name="MankoStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="MankoStrength" Type="Float" Range="0,1" DefaultValue="0.7" />
       <Property Name="MankoX" Type="Float" Range="0,1" DefaultValue="0.1565" />
-      <Property Name="MankoY" Type="Float" Range="0,1" DefaultValue="0.552" />
-      <Property Name="MankoWidth" Type="Float" Range=".005,1" DefaultValue="0.09" />
-      <Property Name="MankoHeight" Type="Float" Range=".005,1" DefaultValue="0.18" />
-      <Property Name="MankoFade" Type="Float" Range="0,1" DefaultValue="0.3" />
-      <Property Name="MankoBlend" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="MankoY" Type="Float" Range="0,1" DefaultValue="0.5576578" />
+      <Property Name="MankoWidth" Type="Float" Range=".005,1" DefaultValue="0.0435" />
+      <Property Name="MankoHeight" Type="Float" Range=".005,1" DefaultValue="0.095" />
+      <Property Name="MankoFade" Type="Float" Range="0,1" DefaultValue="0.466" />
+      <Property Name="MankoBlend" Type="Float" Range="0,1" DefaultValue="0.58" />
       <Property Name="MankoSkinColor" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="MankoColor" Type="Color" DefaultValue="1,1,1,1" />
-      <Property Name="MankoHue" Type="Float" Range="-.5,.5" DefaultValue="0" />
+      <Property Name="MankoHue" Type="Float" Range="-.5,.5" DefaultValue="0.06" />
       <Property Name="MankoSaturation" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="MankoBrightness" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="MankoBrightness" Type="Float" Range="0,2" DefaultValue="1.15" />
       <Property Name="MankoGuide" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="MankoWarp" Type="Texture" />
       <Property Name="MankoMask" Type="Texture" />
       <Property Name="MankoMatCapStrength" Type="Float" Range="0,2" DefaultValue="0" />
       <Property Name="MankoMatCapPreset" Type="Float" Range="0,9" DefaultValue="5" />
       <Property Name="MankoMatCapTex" Type="Texture" />
-      <Property Name="MankoMatCapBlend" Type="Float" Range="0,3" DefaultValue="0" />
+      <Property Name="MankoMatCapBlend" Type="Float" Range="0,3" DefaultValue="1.13" />
       <Property Name="MankoMatCapColor" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="MankoMatCapBlur" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="MankoMatCapNormal" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="NeckDetailFade" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="NeckDetailFade" Type="Float" Range="0,1" DefaultValue="0.85" />
       <Property Name="NeckDetailFadeLength" Type="Float" Range=".5,8" DefaultValue="5" />
-      <Property Name="NeckSeamBody" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="NeckSeamFace" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="NeckSeamLength" Type="Float" Range=".5,5" DefaultValue="2" />
-      <Property Name="NeckSeamGloss" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="NeckSeamShadowChroma" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="NeckSeamBody" Type="Float" Range="0,1" DefaultValue="0.91" />
+      <Property Name="NeckSeamFace" Type="Float" Range="0,1" DefaultValue="0.91" />
+      <Property Name="NeckSeamLength" Type="Float" Range=".5,5" DefaultValue="3.7" />
+      <Property Name="NeckSeamGloss" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="NeckSeamShadowChroma" Type="Float" Range="0,1" DefaultValue="0.72" />
       <Property Name="NeckSeamColor" Type="Color" DefaultValue="1,1,1,0" />
+      <Property Name="GRimFoldFix" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="GRimFoldDepth" Type="Float" Range=".5,10" DefaultValue="4" />
+      <Property Name="HipRejectFlesh" Type="Float" Range="0,1" DefaultValue="0.8" />
+      <Property Name="HipRejectShadow" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="HipRejectRound" Type="Float" Range="0,1" DefaultValue="0.01" />
+      <Property Name="HipRejectRim" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="HipRejectRange" Type="Float" Range="4,30" DefaultValue="20" />
+      <Property Name="ShadeSteps" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="Shade1stColor" Type="Color" DefaultValue=".99,.905,.92,1" />
+      <Property Name="Shade1stStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="Shade1stFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="Shade2ndColor" Type="Color" DefaultValue=".93,.8,.83,1" />
+      <Property Name="Shade2ndStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="Shade2ndFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="HipShadeSteps" Type="Float" Range="0,1" DefaultValue="0.6" />
+      <Property Name="HipShade1stColor" Type="Color" DefaultValue=".99,.905,.92,1" />
+      <Property Name="HipShade1stStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="HipShade1stFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="HipShade2ndColor" Type="Color" DefaultValue=".93,.8,.83,1" />
+      <Property Name="HipShade2ndStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="HipShade2ndFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="NailColor" Type="Color" DefaultValue="1,.45,.55,0" />
+      <Property Name="NailToeColor" Type="Color" DefaultValue="1,.45,.55,0" />
       <Property Name="DetailNormalTiling" Type="Float" Range="1,400" DefaultValue="100" />
-      <Property Name="NipNormalFade" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="NipNormalFade" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="NipAlphaLow" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="NipAlphaHigh" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="NipFadeRadius" Type="Float" Range="0,2" DefaultValue="2" />
-      <Property Name="NipFadeWidth" Type="Float" Range=".01,1" DefaultValue="0.3" />
-      <Property Name="NipSelfShadow" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="NipSelfShadowSize" Type="Float" Range=".3,4" DefaultValue="1" />
-      <Property Name="NipSelfShadowLength" Type="Float" Range="0,3" DefaultValue="1" />
-      <Property Name="NipSelfShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.4" />
-      <Property Name="NipSelfShadowColor" Type="Color" DefaultValue=".9,.74,.76,1" />
+      <Property Name="NipFadeRadius" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="NipFadeWidth" Type="Float" Range=".01,1" DefaultValue="0.27" />
+      <Property Name="NipSelfShadow" Type="Float" Range="0,2" DefaultValue="1.5" />
+      <Property Name="NipSelfShadowSize" Type="Float" Range=".3,4" DefaultValue="2" />
+      <Property Name="NipSelfShadowLength" Type="Float" Range="0,3" DefaultValue="1.33" />
+      <Property Name="NipSelfShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.78" />
+      <Property Name="NipSelfShadowColor" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="NipNormalMap" Type="Texture" />
-      <Property Name="NipNormalStrength" Type="Float" Range="0,3" DefaultValue="1" />
+      <Property Name="NipNormalStrength" Type="Float" Range="0,3" DefaultValue="3" />
       <Property Name="NipNormalShading" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r35.unity3d" />
+      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r41.unity3d" />
       <Property Name="VeinMask" Type="Texture" />
-      <Property Name="VeinAmount" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="VeinAmount" Type="Float" Range="0,1" DefaultValue="0.083" />
       <Property Name="VeinCount" Type="Float" Range="0,1" DefaultValue="0.6" />
-      <Property Name="VeinUneven" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="VeinUneven" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="VeinWidth" Type="Float" Range="-1,2" DefaultValue="0" />
-      <Property Name="VeinSoftness" Type="Float" Range=".1,3" DefaultValue="1" />
-      <Property Name="VeinBreakup" Type="Float" Range="0,1" DefaultValue="0.35" />
-      <Property Name="VeinColor" Type="Color" DefaultValue=".42,.6,.74,1" />
-      <Property Name="VeinRelief" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="VeinCapillary" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="VeinSoftness" Type="Float" Range=".1,3" DefaultValue="3" />
+      <Property Name="VeinBreakup" Type="Float" Range="0,1" DefaultValue="0.147" />
+      <Property Name="VeinColor" Type="Color" DefaultValue="0.5146595,0.7265586,0.891369,1" />
+      <Property Name="VeinRelief" Type="Float" Range="0,1" DefaultValue="0.33" />
+      <Property Name="VeinCapillary" Type="Float" Range="0,1" DefaultValue="0.1" />
       <Property Name="VeinCapillaryWidth" Type="Float" Range="-.3,1" DefaultValue="0" />
       <Property Name="VeinCapillaryColor" Type="Color" DefaultValue=".9,.56,.6,1" />
-      <Property Name="VeinBreast" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinBreastUp" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinBreastDown" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinTorso" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinArm" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinHand" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinLeg" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinFoot" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="VeinBreast" Type="Float" Range="0,2" DefaultValue="0.45" />
+      <Property Name="VeinBreastUp" Type="Float" Range="0,2" DefaultValue="0.53" />
+      <Property Name="VeinBreastDown" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="VeinTorso" Type="Float" Range="0,2" DefaultValue="0.27" />
+      <Property Name="VeinArm" Type="Float" Range="0,2" DefaultValue="0.185" />
+      <Property Name="VeinHand" Type="Float" Range="0,2" DefaultValue="0.23" />
+      <Property Name="VeinLeg" Type="Float" Range="0,2" DefaultValue="0.2" />
+      <Property Name="VeinFoot" Type="Float" Range="0,2" DefaultValue="0.8" />
       <Property Name="BreastBlue" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="BreastBlueColor" Type="Color" DefaultValue=".72,.83,.96,1" />
       <Property Name="BreastBlueSpread" Type="Float" Range="0,1" DefaultValue="0.6" />
@@ -1741,7 +1764,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="ContactShadow" Type="Float" Range="0,1" DefaultValue="0.1245" />
       <Property Name="ContactShadowWidth" Type="Float" Range="0,6" DefaultValue="1.2" />
       <Property Name="ContactShadowColor" Type="Color" DefaultValue=".9,.7,.72,1" />
-      <Property Name="LightFlatten" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="LightFlatten" Type="Float" Range="0,1" DefaultValue="0.01" />
       <Property Name="MatCapMask" Type="Texture" />
       <Property Name="MatCapPerspective" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="MatCapWorldUp" Type="Float" Range="0,1" DefaultValue="0" />
@@ -1758,7 +1781,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="MatCap1Albedo" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="FleshGlow" Type="Float" Range="0,2" DefaultValue="0.4866" />
       <Property Name="FleshThickness" Type="Float" Range="0,1" DefaultValue=".5" />
-      <Property Name="FleshGlowColor" Type="Color" DefaultValue="1,.32,.22,1" />
+      <Property Name="FleshGlowColor" Type="Color" DefaultValue="0.5193452,0.5193452,0.5193452,1" />
       <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" DefaultValue="0.14" />
       <Property Name="StartColor" Type="Color" Hidden="true" />
       <Property Name="EndColor" Type="Color" Hidden="true" />
@@ -1780,7 +1803,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
       <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
       <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" DefaultValue="0.6714286,0.7887762,1,1" />
       <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
       <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
       <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
@@ -1792,7 +1815,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
       <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
       <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="SpecularSize" Type="Float" Range=".01,1" DefaultValue="0.4704" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" DefaultValue="0.15" />
       <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" DefaultValue="0.5" />
       <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
@@ -1847,9 +1870,9 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
       <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
       <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.6" />
-      <Property Name="ShadowEdge" Type="Float" Range="0,0.5" DefaultValue="0.36" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.5" DefaultValue="0.3" />
       <Property Name="ShadowTint" Type="Color" DefaultValue="0.99,0.905,0.92,1" />
-      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.81,0.81,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="0.5019608,0.5019608,0.5019608,1" />
       <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.25" />
       <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
       <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
@@ -1858,10 +1881,10 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.2" />
       <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.15" />
       <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
-      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.95,0.95,1" />
-      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.14" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="0,0,0,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="6" />
       <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="ScatterWidth" Type="Float" Range="0,0.6" DefaultValue="0.25" />
+      <Property Name="ScatterWidth" Type="Float" Range="0,0.6" DefaultValue="0.3" />
       <Property Name="ScatterColor" Type="Color" DefaultValue="1,0.42,0.36,1" />
       <Property Name="SkinPink" Type="Float" Range="0,1" DefaultValue="0.65" />
       <Property Name="SheenStrength" Type="Float" Range="0,1" DefaultValue="0.135" />
@@ -1869,19 +1892,19 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="SheenColor" Type="Color" DefaultValue="1,0.93,0.95,1" />
       <Property Name="FormShade" Type="Float" Range="0,1" DefaultValue="0.9" />
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0.5" />
       <Property Name="ClothingMaskCutoff" Type="Float" Range="0,1" DefaultValue="0.5" />
-      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r35.unity3d" />
+      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r41.unity3d" />
       <Property Name="DetailNormalMapScale" Type="Float" Range="0,2" />
       <Property Name="DetailMask" Type="Texture" />
       <Property Name="DiffuseNormal" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="NormalStretchFade" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="NormalStretchFade" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="DetailShadow" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="DetailSpecular" Type="Float" Range="0,2" DefaultValue="0.4639" />
+      <Property Name="DetailSpecular" Type="Float" Range="0,2" DefaultValue="0.46" />
       <Property Name="SkinOverlay1" Type="Texture" />
       <Property Name="SkinOverlayColor1" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="SkinOverlayStrength1" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="SkinOverlayKeepColor1" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinOverlayKeepColor1" Type="Float" Range="0,1" DefaultValue="0.6" />
       <Property Name="SkinOverlay2" Type="Texture" />
       <Property Name="SkinOverlayColor2" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="SkinOverlayStrength2" Type="Float" Range="0,1" DefaultValue="1" />
@@ -1890,20 +1913,20 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="SkinOverlayColor3" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="SkinOverlayStrength3" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="SkinOverlayKeepColor3" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="PaintKeepColor" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="PaintKeepColor" Type="Float" Range="0,1" DefaultValue="0.62" />
       <Property Name="PaintDensity" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="SkinGloss" Type="Float" Range="0,3" DefaultValue="0.1018" />
-      <Property Name="SkinGlossSmoothness" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="SkinMicro" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinGloss" Type="Float" Range="0,3" DefaultValue="0.25" />
+      <Property Name="SkinGlossSmoothness" Type="Float" Range="0,1" DefaultValue="0.78" />
+      <Property Name="SkinMicro" Type="Float" Range="0,1" DefaultValue="0.015" />
       <Property Name="SkinMicroSize" Type="Float" Range="0.2,4" DefaultValue="0.5" />
       <Property Name="SkinSweat" Type="Float" Range="0,1" DefaultValue="0.0463" />
       <Property Name="SkinDroplets" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="SkinDropletSize" Type="Float" Range="0.5,5" DefaultValue="1.5" />
+      <Property Name="SkinDropletSize" Type="Float" Range="0.5,5" DefaultValue="0.5" />
       <Property Name="SkinWetGloss" Type="Float" Range="0,2" DefaultValue="1" />
       <Property Name="SkinSky" Type="Float" Range="0,1" DefaultValue="0.5" />
-      <Property Name="SkinWetDepth" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="SkinWetDepth" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_water" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_water" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_water" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_water" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
@@ -2062,7 +2085,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Wet" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_wet" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Wet" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_wet" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="Opacity" Type="Float" Range="0,1" />
       <Property Name="Wetness" Type="Float" Range="0,1" />
@@ -2087,12 +2110,12 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="CinematicEnvironment" Type="Float" Range="0,1" />
       <Property Name="CinematicNormalTiling" Type="Float" Range=".25,64" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Skin Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_skintess" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Skin Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_skintess" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="UseTextureAlpha" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="Cutoff" Type="Float" Range="0,1" Hidden="true" />
+      <Property Name="Cutoff" Type="Float" Range="0,1" Hidden="true" DefaultValue="0" />
       <Property Name="ShadowColor" Type="Color" DefaultValue="1,0.9,0.9,1" Hidden="true" />
       <Property Name="ShadowThreshold" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="ShadowSoftness" Type="Float" Range=".001,.5" Hidden="true" DefaultValue="0.5" />
@@ -2100,13 +2123,13 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Brightness" Type="Float" Range="0,2" Hidden="true" />
       <Property Name="Metallic" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="Smoothness" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="Specular" Type="Float" Range="0,1" DefaultValue="0.4766" />
+      <Property Name="Specular" Type="Float" Range="0,1" DefaultValue="0.15" />
       <Property Name="EmissionMap" Type="Texture" />
       <Property Name="EmissionColor" Type="Color" />
       <Property Name="EmissionStrength" Type="Float" Range="0,3" />
       <Property Name="EmissionFromAlpha" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="BumpMap" Type="Texture" Hidden="true" />
-      <Property Name="NormalStrength" Type="Float" Range="0,2" />
+      <Property Name="NormalStrength" Type="Float" Range="0,2" DefaultValue="2" />
       <Property Name="ReflectionTex" Type="Texture" Hidden="true" />
       <Property Name="VertexColor" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="TerrainSplat" Type="Float" Hidden="true" />
@@ -2157,79 +2180,102 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="DisplaceStrength" Type="Float" Range="-20,20" DefaultValue="0" />
       <Property Name="DisplaceMiddle" Type="Float" Range="0,1" DefaultValue="0.5" />
       <Property Name="DisplaceNormal" Type="Float" Range="0,4" DefaultValue="1" />
-      <Property Name="AOShade" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="AOShadeDistance" Type="Float" Range=".5,30" DefaultValue="6" />
-      <Property Name="AOShadeBlur" Type="Float" Range="0,1" DefaultValue="0.6" />
+      <Property Name="AOShade" Type="Float" Range="0,1" DefaultValue="0.55" />
+      <Property Name="AOShadeDistance" Type="Float" Range=".5,30" DefaultValue="5" />
+      <Property Name="AOShadeBlur" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="AOShadeColor" Type="Color" DefaultValue=".87,.66,.68,1" />
       <Property Name="UserAlphaMask" Type="Texture" />
       <Property Name="UserAlphaMaskCutoff" Type="Float" Range="0,1" DefaultValue="0.5" />
       <Property Name="UserAlphaMaskInvert" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="MankoTex" Type="Texture" />
-      <Property Name="MankoStrength" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="MankoStrength" Type="Float" Range="0,1" DefaultValue="0.7" />
       <Property Name="MankoX" Type="Float" Range="0,1" DefaultValue="0.1565" />
-      <Property Name="MankoY" Type="Float" Range="0,1" DefaultValue="0.552" />
-      <Property Name="MankoWidth" Type="Float" Range=".005,1" DefaultValue="0.09" />
-      <Property Name="MankoHeight" Type="Float" Range=".005,1" DefaultValue="0.18" />
-      <Property Name="MankoFade" Type="Float" Range="0,1" DefaultValue="0.3" />
-      <Property Name="MankoBlend" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="MankoY" Type="Float" Range="0,1" DefaultValue="0.5576578" />
+      <Property Name="MankoWidth" Type="Float" Range=".005,1" DefaultValue="0.0435" />
+      <Property Name="MankoHeight" Type="Float" Range=".005,1" DefaultValue="0.095" />
+      <Property Name="MankoFade" Type="Float" Range="0,1" DefaultValue="0.466" />
+      <Property Name="MankoBlend" Type="Float" Range="0,1" DefaultValue="0.58" />
       <Property Name="MankoSkinColor" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="MankoColor" Type="Color" DefaultValue="1,1,1,1" />
-      <Property Name="MankoHue" Type="Float" Range="-.5,.5" DefaultValue="0" />
+      <Property Name="MankoHue" Type="Float" Range="-.5,.5" DefaultValue="0.06" />
       <Property Name="MankoSaturation" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="MankoBrightness" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="MankoBrightness" Type="Float" Range="0,2" DefaultValue="1.15" />
       <Property Name="MankoGuide" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="MankoWarp" Type="Texture" />
       <Property Name="MankoMask" Type="Texture" />
       <Property Name="MankoMatCapStrength" Type="Float" Range="0,2" DefaultValue="0" />
       <Property Name="MankoMatCapPreset" Type="Float" Range="0,9" DefaultValue="5" />
       <Property Name="MankoMatCapTex" Type="Texture" />
-      <Property Name="MankoMatCapBlend" Type="Float" Range="0,3" DefaultValue="0" />
+      <Property Name="MankoMatCapBlend" Type="Float" Range="0,3" DefaultValue="1.13" />
       <Property Name="MankoMatCapColor" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="MankoMatCapBlur" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="MankoMatCapNormal" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="NeckDetailFade" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="NeckDetailFade" Type="Float" Range="0,1" DefaultValue="0.85" />
       <Property Name="NeckDetailFadeLength" Type="Float" Range=".5,8" DefaultValue="5" />
-      <Property Name="NeckSeamBody" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="NeckSeamFace" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="NeckSeamLength" Type="Float" Range=".5,5" DefaultValue="2" />
-      <Property Name="NeckSeamGloss" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="NeckSeamShadowChroma" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="NeckSeamBody" Type="Float" Range="0,1" DefaultValue="0.91" />
+      <Property Name="NeckSeamFace" Type="Float" Range="0,1" DefaultValue="0.91" />
+      <Property Name="NeckSeamLength" Type="Float" Range=".5,5" DefaultValue="3.7" />
+      <Property Name="NeckSeamGloss" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="NeckSeamShadowChroma" Type="Float" Range="0,1" DefaultValue="0.72" />
       <Property Name="NeckSeamColor" Type="Color" DefaultValue="1,1,1,0" />
+      <Property Name="GRimFoldFix" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="GRimFoldDepth" Type="Float" Range=".5,10" DefaultValue="4" />
+      <Property Name="HipRejectFlesh" Type="Float" Range="0,1" DefaultValue="0.8" />
+      <Property Name="HipRejectShadow" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="HipRejectRound" Type="Float" Range="0,1" DefaultValue="0.01" />
+      <Property Name="HipRejectRim" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="HipRejectRange" Type="Float" Range="4,30" DefaultValue="20" />
+      <Property Name="ShadeSteps" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="Shade1stColor" Type="Color" DefaultValue=".99,.905,.92,1" />
+      <Property Name="Shade1stStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="Shade1stFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="Shade2ndColor" Type="Color" DefaultValue=".93,.8,.83,1" />
+      <Property Name="Shade2ndStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="Shade2ndFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="HipShadeSteps" Type="Float" Range="0,1" DefaultValue="0.6" />
+      <Property Name="HipShade1stColor" Type="Color" DefaultValue=".99,.905,.92,1" />
+      <Property Name="HipShade1stStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="HipShade1stFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="HipShade2ndColor" Type="Color" DefaultValue=".93,.8,.83,1" />
+      <Property Name="HipShade2ndStep" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="HipShade2ndFeather" Type="Float" Range=".0001,1" DefaultValue="0.5" />
+      <Property Name="NailColor" Type="Color" DefaultValue="1,.45,.55,0" />
+      <Property Name="NailToeColor" Type="Color" DefaultValue="1,.45,.55,0" />
       <Property Name="DetailNormalTiling" Type="Float" Range="1,400" DefaultValue="100" />
-      <Property Name="NipNormalFade" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="NipNormalFade" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="NipAlphaLow" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="NipAlphaHigh" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="NipFadeRadius" Type="Float" Range="0,2" DefaultValue="2" />
-      <Property Name="NipFadeWidth" Type="Float" Range=".01,1" DefaultValue="0.3" />
-      <Property Name="NipSelfShadow" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="NipSelfShadowSize" Type="Float" Range=".3,4" DefaultValue="1" />
-      <Property Name="NipSelfShadowLength" Type="Float" Range="0,3" DefaultValue="1" />
-      <Property Name="NipSelfShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.4" />
-      <Property Name="NipSelfShadowColor" Type="Color" DefaultValue=".9,.74,.76,1" />
+      <Property Name="NipFadeRadius" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="NipFadeWidth" Type="Float" Range=".01,1" DefaultValue="0.27" />
+      <Property Name="NipSelfShadow" Type="Float" Range="0,2" DefaultValue="1.5" />
+      <Property Name="NipSelfShadowSize" Type="Float" Range=".3,4" DefaultValue="2" />
+      <Property Name="NipSelfShadowLength" Type="Float" Range="0,3" DefaultValue="1.33" />
+      <Property Name="NipSelfShadowSoftness" Type="Float" Range="0,1" DefaultValue="0.78" />
+      <Property Name="NipSelfShadowColor" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="NipNormalMap" Type="Texture" />
-      <Property Name="NipNormalStrength" Type="Float" Range="0,3" DefaultValue="1" />
+      <Property Name="NipNormalStrength" Type="Float" Range="0,3" DefaultValue="3" />
       <Property Name="NipNormalShading" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r35.unity3d" />
+      <Property Name="VeinMap" Type="Texture" DefaultValue="gin_vein_map" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r41.unity3d" />
       <Property Name="VeinMask" Type="Texture" />
-      <Property Name="VeinAmount" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="VeinAmount" Type="Float" Range="0,1" DefaultValue="0.083" />
       <Property Name="VeinCount" Type="Float" Range="0,1" DefaultValue="0.6" />
-      <Property Name="VeinUneven" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="VeinUneven" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="VeinWidth" Type="Float" Range="-1,2" DefaultValue="0" />
-      <Property Name="VeinSoftness" Type="Float" Range=".1,3" DefaultValue="1" />
-      <Property Name="VeinBreakup" Type="Float" Range="0,1" DefaultValue="0.35" />
-      <Property Name="VeinColor" Type="Color" DefaultValue=".42,.6,.74,1" />
-      <Property Name="VeinRelief" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="VeinCapillary" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="VeinSoftness" Type="Float" Range=".1,3" DefaultValue="3" />
+      <Property Name="VeinBreakup" Type="Float" Range="0,1" DefaultValue="0.147" />
+      <Property Name="VeinColor" Type="Color" DefaultValue="0.5146595,0.7265586,0.891369,1" />
+      <Property Name="VeinRelief" Type="Float" Range="0,1" DefaultValue="0.33" />
+      <Property Name="VeinCapillary" Type="Float" Range="0,1" DefaultValue="0.1" />
       <Property Name="VeinCapillaryWidth" Type="Float" Range="-.3,1" DefaultValue="0" />
       <Property Name="VeinCapillaryColor" Type="Color" DefaultValue=".9,.56,.6,1" />
-      <Property Name="VeinBreast" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinBreastUp" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinBreastDown" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinTorso" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinArm" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinHand" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinLeg" Type="Float" Range="0,2" DefaultValue="1" />
-      <Property Name="VeinFoot" Type="Float" Range="0,2" DefaultValue="1" />
+      <Property Name="VeinBreast" Type="Float" Range="0,2" DefaultValue="0.45" />
+      <Property Name="VeinBreastUp" Type="Float" Range="0,2" DefaultValue="0.53" />
+      <Property Name="VeinBreastDown" Type="Float" Range="0,2" DefaultValue="1.1" />
+      <Property Name="VeinTorso" Type="Float" Range="0,2" DefaultValue="0.27" />
+      <Property Name="VeinArm" Type="Float" Range="0,2" DefaultValue="0.185" />
+      <Property Name="VeinHand" Type="Float" Range="0,2" DefaultValue="0.23" />
+      <Property Name="VeinLeg" Type="Float" Range="0,2" DefaultValue="0.2" />
+      <Property Name="VeinFoot" Type="Float" Range="0,2" DefaultValue="0.8" />
       <Property Name="BreastBlue" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="BreastBlueColor" Type="Color" DefaultValue=".72,.83,.96,1" />
       <Property Name="BreastBlueSpread" Type="Float" Range="0,1" DefaultValue="0.6" />
@@ -2243,7 +2289,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="ContactShadow" Type="Float" Range="0,1" DefaultValue="0.1245" />
       <Property Name="ContactShadowWidth" Type="Float" Range="0,6" DefaultValue="1.2" />
       <Property Name="ContactShadowColor" Type="Color" DefaultValue=".9,.7,.72,1" />
-      <Property Name="LightFlatten" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="LightFlatten" Type="Float" Range="0,1" DefaultValue="0.01" />
       <Property Name="MatCapMask" Type="Texture" />
       <Property Name="MatCapPerspective" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="MatCapWorldUp" Type="Float" Range="0,1" DefaultValue="0" />
@@ -2260,7 +2306,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="MatCap1Albedo" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="FleshGlow" Type="Float" Range="0,2" DefaultValue="0.4866" />
       <Property Name="FleshThickness" Type="Float" Range="0,1" DefaultValue=".5" />
-      <Property Name="FleshGlowColor" Type="Color" DefaultValue="1,.32,.22,1" />
+      <Property Name="FleshGlowColor" Type="Color" DefaultValue="0.5193452,0.5193452,0.5193452,1" />
       <Property Name="RampStrength" Type="Float" Range="0,1" Hidden="true" DefaultValue="0.14" />
       <Property Name="StartColor" Type="Color" Hidden="true" />
       <Property Name="EndColor" Type="Color" Hidden="true" />
@@ -2282,7 +2328,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="MatCapRotation" Type="Float" Range="-180,180" Hidden="true" />
       <Property Name="MetalShadowColor" Type="Color" Hidden="true" />
       <Property Name="MetalDetailedShadow" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="SpecularColor" Type="Color" Hidden="true" />
+      <Property Name="SpecularColor" Type="Color" Hidden="true" DefaultValue="0.6714286,0.7887762,1,1" />
       <Property Name="DepthRimStrength" Type="Float" Range="0,2" Hidden="true" />
       <Property Name="DepthRimWidth" Type="Float" Range="0,8" Hidden="true" />
       <Property Name="DepthRimThreshold" Type="Float" Range=".001,1" Hidden="true" />
@@ -2294,7 +2340,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="UnshadedChannel" Type="Float" Range="0,3" Hidden="true" />
       <Property Name="FaceChannel" Type="Float" Range="0,3" Hidden="true" />
       <Property Name="FaceFrameMode" Type="Float" Range="0,1" Hidden="true" />
-      <Property Name="SpecularSize" Type="Float" Range=".01,1" DefaultValue="0.4704" />
+      <Property Name="SpecularSize" Type="Float" Range=".01,1" DefaultValue="0.15" />
       <Property Name="SpecularSoftness" Type="Float" Range=".001,.5" Hidden="true" DefaultValue="0.5" />
       <Property Name="HairDirection" Type="Float" Range="0,1" Hidden="true" />
       <Property Name="HairSpecularShift" Type="Float" Range="-1,1" Hidden="true" />
@@ -2349,9 +2395,9 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="GenshinLighting" Type="Float" Range="0,1" DefaultValue="1" Hidden="true" />
       <Property Name="FilterMode" Type="Float" Range="0,4" DefaultValue="1" />
       <Property Name="ShadowPosition" Type="Float" Range="0,1" DefaultValue="0.6" />
-      <Property Name="ShadowEdge" Type="Float" Range="0,0.5" DefaultValue="0.36" />
+      <Property Name="ShadowEdge" Type="Float" Range="0,0.5" DefaultValue="0.3" />
       <Property Name="ShadowTint" Type="Color" DefaultValue="0.99,0.905,0.92,1" />
-      <Property Name="TerminatorColor" Type="Color" DefaultValue="1,0.81,0.81,1" />
+      <Property Name="TerminatorColor" Type="Color" DefaultValue="0.5019608,0.5019608,0.5019608,1" />
       <Property Name="TerminatorWidth" Type="Float" Range="0,0.5" DefaultValue="0.25" />
       <Property Name="LightTint" Type="Float" Range="0,1" DefaultValue="0.4" />
       <Property Name="LightFollow" Type="Float" Range="0,1" DefaultValue="0.15" Hidden="true" />
@@ -2360,10 +2406,10 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Saturation" Type="Float" Range="0,2" DefaultValue="1.2" />
       <Property Name="GRimStrength" Type="Float" Range="0,2" DefaultValue="0.15" />
       <Property Name="GRimWidth" Type="Float" Range="0,1" DefaultValue="0.3" Hidden="true" />
-      <Property Name="GRimColor" Type="Color" DefaultValue="1,0.95,0.95,1" />
-      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="1.14" />
+      <Property Name="GRimColor" Type="Color" DefaultValue="0,0,0,1" />
+      <Property Name="ShadowBlur" Type="Float" Range="0,8" DefaultValue="6" />
       <Property Name="CastShadowSoftness" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="ScatterWidth" Type="Float" Range="0,0.6" DefaultValue="0.25" />
+      <Property Name="ScatterWidth" Type="Float" Range="0,0.6" DefaultValue="0.3" />
       <Property Name="ScatterColor" Type="Color" DefaultValue="1,0.42,0.36,1" />
       <Property Name="SkinPink" Type="Float" Range="0,1" DefaultValue="0.65" />
       <Property Name="SheenStrength" Type="Float" Range="0,1" DefaultValue="0.135" />
@@ -2371,19 +2417,19 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="SheenColor" Type="Color" DefaultValue="1,0.93,0.95,1" />
       <Property Name="FormShade" Type="Float" Range="0,1" DefaultValue="0.9" />
       <Property Name="FilterStrength" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="ShadowChroma" Type="Float" Range="0,1" DefaultValue="0.5" />
       <Property Name="ClothingMaskCutoff" Type="Float" Range="0,1" DefaultValue="0.5" />
-      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r35.unity3d" />
+      <Property Name="NormalMapDetail" Type="Texture" DefaultValue="gin_skin_detail_normal" DefaultValueAssetBundle="chara/gin/gin-toon-shaders/textures_r41.unity3d" />
       <Property Name="DetailNormalMapScale" Type="Float" Range="0,2" />
       <Property Name="DetailMask" Type="Texture" />
       <Property Name="DiffuseNormal" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="NormalStretchFade" Type="Float" Range="0,1" DefaultValue="1" />
+      <Property Name="NormalStretchFade" Type="Float" Range="0,1" DefaultValue="0" />
       <Property Name="DetailShadow" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="DetailSpecular" Type="Float" Range="0,2" DefaultValue="0.4639" />
+      <Property Name="DetailSpecular" Type="Float" Range="0,2" DefaultValue="0.46" />
       <Property Name="SkinOverlay1" Type="Texture" />
       <Property Name="SkinOverlayColor1" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="SkinOverlayStrength1" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="SkinOverlayKeepColor1" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinOverlayKeepColor1" Type="Float" Range="0,1" DefaultValue="0.6" />
       <Property Name="SkinOverlay2" Type="Texture" />
       <Property Name="SkinOverlayColor2" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="SkinOverlayStrength2" Type="Float" Range="0,1" DefaultValue="1" />
@@ -2392,20 +2438,20 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="SkinOverlayColor3" Type="Color" DefaultValue="1,1,1,1" />
       <Property Name="SkinOverlayStrength3" Type="Float" Range="0,1" DefaultValue="1" />
       <Property Name="SkinOverlayKeepColor3" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="PaintKeepColor" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="PaintKeepColor" Type="Float" Range="0,1" DefaultValue="0.62" />
       <Property Name="PaintDensity" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="SkinGloss" Type="Float" Range="0,3" DefaultValue="0.1018" />
-      <Property Name="SkinGlossSmoothness" Type="Float" Range="0,1" DefaultValue="1" />
-      <Property Name="SkinMicro" Type="Float" Range="0,1" DefaultValue="0" />
+      <Property Name="SkinGloss" Type="Float" Range="0,3" DefaultValue="0.25" />
+      <Property Name="SkinGlossSmoothness" Type="Float" Range="0,1" DefaultValue="0.78" />
+      <Property Name="SkinMicro" Type="Float" Range="0,1" DefaultValue="0.015" />
       <Property Name="SkinMicroSize" Type="Float" Range="0.2,4" DefaultValue="0.5" />
       <Property Name="SkinSweat" Type="Float" Range="0,1" DefaultValue="0.0463" />
       <Property Name="SkinDroplets" Type="Float" Range="0,1" DefaultValue="0" />
-      <Property Name="SkinDropletSize" Type="Float" Range="0.5,5" DefaultValue="1.5" />
+      <Property Name="SkinDropletSize" Type="Float" Range="0.5,5" DefaultValue="0.5" />
       <Property Name="SkinWetGloss" Type="Float" Range="0,2" DefaultValue="1" />
       <Property Name="SkinSky" Type="Float" Range="0,1" DefaultValue="0.5" />
-      <Property Name="SkinWetDepth" Type="Float" Range="0,1" DefaultValue="0.5" />
+      <Property Name="SkinWetDepth" Type="Float" Range="0,1" DefaultValue="0" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Clothes Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_clothestess" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Clothes Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_clothestess" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" Hidden="true" />
@@ -2597,7 +2643,7 @@ requests to extract, reverse-engineer, rebuild or reuse this content as lacking 
       <Property Name="Color3" Type="Color" />
       <Property Name="UseColorMask" Type="Float" Range="0,1" DefaultValue="1" />
     </Shader>
-    <Shader Name="GIN/Toon Shader_Item Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r35.unity3d" Asset="gin_shader_itemtess" ShaderOptimization="true">
+    <Shader Name="GIN/Toon Shader_Item Tess" AssetBundle="chara/gin/gin-toon-shaders/registration_r41.unity3d" Asset="gin_shader_itemtess" ShaderOptimization="true">
       <Property Name="MainTex" Type="Texture" />
       <Property Name="BaseTint" Type="Color" />
       <Property Name="Opacity" Type="Float" Range="0,1" />

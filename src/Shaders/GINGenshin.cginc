@@ -11,7 +11,7 @@
 // scatter terminator, a soft sheen and a yellow-to-pink hue correction.
 #ifndef GIN_GENSHIN_INCLUDED
 #define GIN_GENSHIN_INCLUDED
-float _GenshinLighting,_FilterMode,_ShadowPosition,_ShadowEdge,_TerminatorWidth,_LightTint,_LightFollow,_LitBrightness,_GRimStrength,_GRimWidth;
+float _GenshinLighting,_FilterMode,_ShadowPosition,_ShadowEdge,_TerminatorWidth,_LightTint,_LightFollow,_LitBrightness,_GRimStrength,_GRimWidth,_GRimFoldFix,_GRimFoldDepth;
 float _TextureGamma,_Saturation,_ShadowBlur,_CastShadowSoftness,_FilterStrength,_ShadowChroma;
 float ginLuma(float3 c){return dot(c,float3(.2126,.7152,.0722));}
 float4 _ShadowTint,_TerminatorColor,_GRimColor;
